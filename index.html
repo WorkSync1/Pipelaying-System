@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Laying Management System v4 — DRAIPL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--bg:#f4f3ef;--sf:#fff;--sf2:#fafaf7;--bd:#e0ddd5;--bd2:#d0cdc5;--tx:#1a1a18;--tx2:#555550;--tx3:#888880;--ac:#2563eb;--ac2:#1d4ed8;--gn:#22c55e;--gnbg:#dcfce7;--gnd:#166534;--rd:#ef4444;--rdbg:#fee2e2;--laid:#6ee7a0;--ldk:#16a34a;--sh:0 1px 3px rgba(0,0,0,.06);--r:8px;--r2:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.hdr{background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;box-shadow:var(--sh)}
+.hdr h1{font-size:15px;font-weight:700;letter-spacing:-.02em}.hdr .sub{font-size:11px;color:var(--tx3)}
+.logo{width:34px;height:34px;background:var(--ac);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.nav{background:var(--sf);border-bottom:1px solid var(--bd);display:flex;gap:0;padding:0 20px;overflow-x:auto}
+.nb{padding:9px 14px;font-size:11px;font-weight:500;border:none;background:none;cursor:pointer;color:var(--tx3);border-bottom:2px solid transparent;white-space:nowrap;transition:.15s;font-family:inherit}
+.nb:hover{color:var(--tx2)}.nb.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+.main{padding:16px 20px;max-width:1600px;margin:0 auto}
+.sec{display:none}.sec.on{display:block}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.cd-h{padding:11px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2)}
+.cd-h h2{font-size:13px;font-weight:600}.cd-b{padding:14px}
+.stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.st{flex:1;min-width:110px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh)}
+.st-l{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.st-v{font-size:18px;font-weight:700;margin-top:2px;font-family:'JetBrains Mono',monospace}
+.st-v.g{color:var(--ldk)}.st-v.r{color:var(--rd)}.st-v.b{color:var(--ac)}
+.fr{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:end}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+.fg select,.fg input,.fg textarea{padding:6px 10px;border:1px solid var(--bd2);border-radius:6px;font-size:12px;font-family:inherit;background:var(--sf);outline:none}
+.fg select:focus,.fg input:focus{border-color:var(--ac)}
+.btn{padding:6px 13px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.btn-p{background:var(--ac);color:#fff}.btn-p:hover{background:var(--ac2)}
+.btn-s{background:var(--gn);color:#fff}.btn-s:hover{background:#16a34a}
+.btn-d{background:var(--rd);color:#fff}.btn-d:hover{background:#dc2626}
+.btn-o{background:transparent;border:1px solid var(--bd2);color:var(--tx)}.btn-o:hover{background:var(--sf2)}
+.btn-sm{padding:4px 8px;font-size:10px}
+.btn-wa{background:#25D366;color:#fff}.btn-wa:hover{background:#1da851}
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{background:var(--sf2);padding:6px 8px;text-align:left;font-weight:600;color:var(--tx2);border-bottom:2px solid var(--bd);font-size:10px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:2}
+.dt td{padding:5px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.dt tr:hover td{background:rgba(37,99,235,.03)}
+.badge{display:inline-block;padding:2px 6px;border-radius:10px;font-size:10px;font-weight:600}
+.b-l{background:var(--gnbg);color:#166534}.b-g{background:var(--rdbg);color:#991b1b}
+.sc-wrap{overflow-x:auto;padding:8px 0}
+.sc-row{display:flex;align-items:center;margin-bottom:2px;min-height:26px}
+.sc-lbl{width:250px;min-width:250px;padding-right:8px;font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--tx);font-weight:500}
+.sc-bar{flex:1;display:flex;position:relative;height:24px;border-radius:2px}
+.sc-seg{height:100%;position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:7px;font-weight:600;transition:opacity .15s}
+.sc-seg.gap-seg{cursor:pointer}.sc-seg.gap-seg:hover{opacity:.8;outline:2px solid var(--ac);outline-offset:-1px;z-index:5}
+.sc-pct{min-width:40px;text-align:right;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;padding-left:4px}
+.ph{color:var(--ldk)}.pm{color:#d97706}.pl{color:var(--rd)}
+.axis{height:16px;position:relative;font-size:8px;color:var(--tx3);font-family:'JetBrains Mono',monospace;border-top:1px solid var(--bd);margin-top:4px}
+.tick{position:absolute;top:0;display:flex;flex-direction:column;align-items:center}
+.tick::before{content:'';width:1px;height:4px;background:var(--bd2)}
+.leg{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0}
+.leg-i{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--tx2)}
+.leg-c{width:10px;height:7px;border-radius:2px;border:1px solid rgba(0,0,0,.1)}
+.tt{display:none;position:fixed;z-index:1000;background:var(--tx);color:#fff;padding:8px 12px;border-radius:6px;font-size:11px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none}
+.tt b{display:block;margin-bottom:4px}.tt-r{display:flex;justify-content:space-between;gap:14px}
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.mo.on{display:flex}.mo-c{background:var(--sf);border-radius:var(--r2);box-shadow:0 20px 60px rgba(0,0,0,.2);width:94%;max-width:640px;max-height:90vh;overflow-y:auto}
+.mo-h{padding:12px 18px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.mo-h h3{font-size:14px;font-weight:700}.mo-x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--tx3)}
+.mo-b{padding:16px}
+.toast{position:fixed;bottom:20px;right:20px;z-index:300;background:var(--tx);color:#fff;padding:10px 18px;border-radius:8px;font-size:12px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:.3s}
+.toast.on{transform:translateY(0);opacity:1}
+.gap-r{background:rgba(239,68,68,.04)}.laid-r{background:rgba(34,197,94,.04)}
+.stb{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.st-btn{padding:5px 12px;border-radius:6px;font-size:10px;font-weight:500;border:1px solid var(--bd);background:var(--sf);cursor:pointer;font-family:inherit;transition:.15s}
+.st-btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.plan-date{background:#fff7ed;border:1px solid #fed7aa;border-radius:4px;padding:1px 5px;font-size:9px;color:#c2410c;font-weight:600}
+.strip-total-gap{font-size:8px;color:var(--rd);font-weight:600;font-family:'JetBrains Mono',monospace}
+/* followup */
+.fu-item{border:1px solid var(--bd);border-radius:6px;padding:8px 10px;margin-bottom:6px;background:var(--sf2);font-size:11px}
+.fu-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ac);font-weight:600}
+.fu-comment{margin-top:3px;color:var(--tx)}
+.fu-status{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:600;margin-left:6px}
+.fu-pending{background:#fef3c7;color:#92400e}.fu-done{background:var(--gnbg);color:var(--gnd)}.fu-escalated{background:var(--rdbg);color:#991b1b}
+/* variation */
+.var-positive{color:var(--gnd);font-weight:600}.var-negative{color:var(--rd);font-weight:600}
+/* dashboard grouping */
+.dash-group{margin-bottom:18px}
+.dash-group-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px 8px 0 0;cursor:pointer}
+.dash-group-header h3{font-size:13px;font-weight:600}.dash-group-body{border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px;padding:12px;background:var(--sf)}
+.collapse-icon{transition:.2s;font-size:12px}
+.collapsed .collapse-icon{transform:rotate(-90deg)}
+.collapsed .dash-group-body{display:none}
+@media print{.hdr,.nav,.no-print{display:none!important}.main{padding:0;max-width:100%}.sec{display:none!important}.sec.print-t{display:block!important}.cd{box-shadow:none;border:1px solid #ddd;break-inside:avoid}body{background:#fff;font-size:9px}.sc-lbl{font-size:7px;width:200px;min-width:200px}@page{size:A3 landscape;margin:8mm}.strip-total-gap{display:block!important}}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="hdr"><div class="logo">PL</div><div><h1>Pipeline Laying Management System <span class="sub">— DRAIPL</span></h1></div><div style="margin-left:auto;display:flex;align-items:center;gap:8px"><div id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#d4d4d4" title="Not synced"></div><button class="btn btn-sm btn-o" onclick="cloudPull()" title="Pull from Cloud">⬇️ Cloud</button></div></div>
+<div class="nav">
+  <button class="nb on" onclick="goTab('dashboard',this)">📊 Dashboard</button>
+  <button class="nb" onclick="goTab('stripchart',this)">📈 Strip Charts</button>
+  <button class="nb" onclick="goTab('manage',this)">✏️ Update Data</button>
+  <button class="nb" onclick="goTab('setup',this)">⚙️ Setup</button>
+  <button class="nb" onclick="goTab('monthly',this)">📅 Monthly Tracker</button>
+  <button class="nb" onclick="goTab('gapreport',this)">📋 Gap Report</button>
+  <button class="nb" onclick="goTab('variation',this)">📐 Variation</button>
+  <button class="nb" onclick="goTab('costing',this)">💰 Cost & Revenue</button>
+  <button class="nb" onclick="goTab('planner',this)">📅 Planner</button>
+  <button class="nb" onclick="goTab('gsync',this)">☁️ Sync</button>
+</div>
+<div class="main">
+<div id="s-dashboard" class="sec on"><div id="dash-stats" class="stats"></div><div id="dash-actions" class="no-print" style="margin-bottom:14px"></div><div id="dash-body"></div></div>
+<div id="s-stripchart" class="sec"><div class="cd no-print"><div class="cd-h"><h2>Strip Chart — Click GAP to update</h2><div style="display:flex;gap:6px"><select id="sc-sel" onchange="renderSC()" style="padding:5px 8px;border:1px solid var(--bd2);border-radius:6px;font-size:11px;font-family:inherit"></select><button class="btn btn-o btn-sm" onclick="printSC()">🖨️ A3</button><button class="btn btn-o btn-sm" onclick="exportGapCSV()">📥</button></div></div></div><div id="sc-area"></div></div>
+<div id="s-manage" class="sec"><div class="cd"><div class="cd-h"><h2>Update Laying / Gap</h2></div><div class="cd-b">
+  <div class="fr"><div class="fg"><label>Alignment</label><select id="m-al" onchange="mAlCh()"></select></div><div class="fg"><label>Pipe Label</label><select id="m-pl" onchange="mPlCh()"></select></div>
+  <button class="btn btn-o btn-sm" onclick="modalEditPipe()" title="Edit Pipe Details">✏️ Edit Pipe</button></div>
+  <div id="m-info"></div><div id="m-tbl"></div>
+  <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn btn-p" onclick="modalAddStretch()">+ Add Stretch</button>
+    <button class="btn btn-s" onclick="modalGapToLaid()">✅ Gap→Laid</button>
+    <button class="btn btn-o" onclick="modalChangeReason()">🔄 Reason</button>
+  </div>
+</div></div></div>
+<div id="s-setup" class="sec"><div class="cd"><div class="cd-h"><h2>Setup</h2></div><div class="cd-b">
+  <div class="stb"><button class="st-btn on" onclick="sTab('s-na',this)">+ Alignment</button><button class="st-btn" onclick="sTab('s-ul',this)">📤 Upload</button><button class="st-btn" onclick="sTab('s-np',this)">+ Pipe</button><button class="st-btn" onclick="sTab('s-ma',this)">📋 Manage</button></div>
+  <div id="s-na" class="sp"><div class="fr"><div class="fg"><label>Name</label><input id="na-n" style="width:180px"></div><div class="fg"><label>Project</label><input id="na-p" style="width:280px"></div><button class="btn btn-p" onclick="doNA()">Create</button></div></div>
+  <div id="s-ul" class="sp" style="display:none"><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px;margin-bottom:8px;font-size:10px;color:#78350f;line-height:1.5"><b>Columns:</b> Sr.No | Pipe Label | Start Node | End Node | Dia | Material | Total Scope | <span style="color:var(--ac)">Revised Scope</span> | Ch Start | Ch End | Length | Type | Gap Reason | Site Reason | Incharge | <span style="color:#c2410c">Pending Since</span> | Planned Date | <span style="color:var(--ac)">Scope Change Reason</span><br><button class="btn btn-sm btn-p" style="margin-top:4px" onclick="downloadTemplate()">📥 Download Template (CSV)</button></div><div class="fr"><div class="fg"><label>Name</label><input id="ul-n" style="width:160px"></div><div class="fg"><label>Project</label><input id="ul-p" style="width:220px"></div></div><div class="fg" style="margin-bottom:8px"><label>File</label><input type="file" id="ul-f" accept=".xlsx,.csv" style="font-size:11px"></div><button class="btn btn-p" onclick="doUL()">📤 Upload</button><div id="ul-st" style="margin-top:6px;font-size:11px"></div></div>
+  <div id="s-np" class="sp" style="display:none"><div class="fr"><div class="fg"><label>Alignment</label><select id="np-al"></select></div><div class="fg"><label>Label</label><input id="np-l" style="width:100px"></div><div class="fg"><label>Start Node</label><input id="np-sn" style="width:80px"></div><div class="fg"><label>End Node</label><input id="np-en" style="width:80px"></div></div><div class="fr"><div class="fg"><label>Dia</label><input id="np-d" type="number" value="500" style="width:70px"></div><div class="fg"><label>Material</label><select id="np-m"><option>DI K-9</option><option>MS</option><option>DI K-7</option><option>HDPE</option></select></div><div class="fg"><label>Scope</label><input id="np-sc" type="number" style="width:90px"></div><div class="fg"><label>Incharge</label><input id="np-ic" style="width:120px"></div><button class="btn btn-p" onclick="doNP()">Add</button></div></div>
+  <div id="s-ma" class="sp" style="display:none"><div id="ma-list"></div><button class="btn btn-d btn-sm" style="margin-top:8px" onclick="resetD()">⚠️ Reset</button></div>
+</div></div></div>
+<div id="s-gapreport" class="sec"><div class="cd no-print"><div class="cd-h"><h2>Gap Analysis</h2><div style="display:flex;gap:6px"><select id="gr-sel" onchange="renderGR()" style="padding:5px;border:1px solid var(--bd2);border-radius:6px;font-size:11px;font-family:inherit"><option value="all">All</option></select><button class="btn btn-o btn-sm" onclick="exportGapCSV()">📥</button><button class="btn btn-o btn-sm" onclick="printGR()">🖨️</button></div></div></div><div id="gr-area"></div></div>
+<div id="s-variation" class="sec"><div class="cd"><div class="cd-h"><h2>📐 Variation Report — Scope vs Actual</h2><div style="display:flex;gap:6px"><select id="vr-sel" onchange="renderVR()" style="padding:5px;border:1px solid var(--bd2);border-radius:6px;font-size:11px;font-family:inherit"><option value="all">All</option></select><button class="btn btn-o btn-sm" onclick="exportVarCSV()">📥 Export</button></div></div><div class="cd-b" id="vr-area"></div></div></div>
+
+<!-- COST & REVENUE MODULE -->
+<div id="s-costing" class="sec">
+  <div class="cd"><div class="cd-h"><h2>💰 Cost & Revenue Management</h2>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-o btn-sm" onclick="exportCostCSV()">📥 Export Report</button>
+      <button class="btn btn-o btn-sm" onclick="printCost()">🖨️ Print</button>
+    </div></div>
+  <div class="cd-b">
+    <div class="stb">
+      <button class="st-btn on" onclick="sTab('s-cr-rates',this)">📋 Rate Master</button>
+      <button class="st-btn" onclick="sTab('s-cr-sc',this)">👷 Sub-Contractors</button>
+      <button class="st-btn" onclick="sTab('s-cr-cost',this)">💰 Cost Analysis</button>
+      <button class="st-btn" onclick="sTab('s-cr-rev',this)">📈 Revenue</button>
+      <button class="st-btn" onclick="sTab('s-cr-pnl',this)">📊 P&L Summary</button>
+      <button class="st-btn" onclick="sTab('s-cr-scr',this)">👷 SC Report</button>
+    </div>
+
+    <!-- RATE MASTER -->
+    <div id="s-cr-rates" class="sp">
+      <div style="background:#f0f7ff;border:1px solid #bdd8ff;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:10px;color:var(--tx2);line-height:1.6">
+        <b>Rate Master:</b> Dia-wise laying rate, hard rock rate, aur additional costs define karein. Ye rates cost calculation mein use honge.<br>
+        <b>Cost Rules:</b> ① Normal laying = Base Rate ② Gap &lt;200m (except Hard Rock) = 2× Base Rate ③ Crop gap = Base + Crop Compensation ④ Hard Rock = Hard Rock Rate ⑤ Village Crossing = Base + Village Additional ⑥ CD Work = Base + CD Work Cost
+      </div>
+      <h4 style="font-size:11px;margin-bottom:6px">Dia-wise Rates (₹ per Running Meter)</h4>
+      <div id="cr-rates-tbl"></div>
+      <div class="fr" style="margin-top:8px">
+        <div class="fg"><label>Dia (mm)</label><input id="cr-new-dia" type="number" style="width:80px"></div>
+        <div class="fg"><label>Normal Laying (₹/m)</label><input id="cr-new-normal" type="number" style="width:100px"></div>
+        <div class="fg"><label>Hard Rock (₹/m³)</label><input id="cr-new-hr" type="number" style="width:100px"></div>
+        <div class="fg"><label>HR Depth (m)</label><input id="cr-new-hrd" type="number" value="1.5" step="0.1" style="width:70px"></div>
+        <div class="fg"><label>HR Width (m)</label><input id="cr-new-hrw" type="number" value="0.8" step="0.1" style="width:70px"></div>
+        <button class="btn btn-p" onclick="addRate()">+ Add Rate</button>
+      </div>
+      <h4 style="font-size:11px;margin:14px 0 6px">Additional Costs (₹ per Running Meter)</h4>
+      <div id="cr-addl-tbl"></div>
+      <div class="fr" style="margin-top:8px">
+        <div class="fg"><label>Crop Compensation (₹/m)</label><input id="cr-crop" type="number" value="0" style="width:110px"></div>
+        <div class="fg"><label>Village Crossing (₹/m)</label><input id="cr-village" type="number" value="0" style="width:110px"></div>
+        <div class="fg"><label>CD Work (₹/m)</label><input id="cr-cd" type="number" value="0" style="width:110px"></div>
+        <div class="fg"><label>Short Gap (&lt;200m) Multiplier</label><input id="cr-shortmul" type="number" value="2" step="0.1" style="width:80px"></div>
+        <button class="btn btn-p" onclick="saveAddlCosts()">💾 Save</button>
+      </div>
+    </div>
+
+    <!-- SUB-CONTRACTORS -->
+    <div id="s-cr-sc" class="sp" style="display:none">
+      <h4 style="font-size:11px;margin-bottom:6px">Sub-Contractor Master</h4>
+      <div id="cr-sc-list"></div>
+      <div class="fr" style="margin-top:8px">
+        <div class="fg"><label>Contractor Name</label><input id="sc-name" style="width:160px"></div>
+        <div class="fg"><label>Contact</label><input id="sc-contact" style="width:130px"></div>
+        <div class="fg"><label>GST No.</label><input id="sc-gst" style="width:140px"></div>
+        <button class="btn btn-p" onclick="addSubCon()">+ Add Contractor</button>
+      </div>
+      
+      <h4 style="font-size:11px;margin:14px 0 6px">Allocate — Single P-label</h4>
+      <div class="fr">
+        <div class="fg"><label>Alignment</label><select id="sc-al" onchange="scAlCh()"></select></div>
+        <div class="fg"><label>Pipe Label</label><select id="sc-pl"></select></div>
+        <div class="fg"><label>Contractor</label><select id="sc-con"></select></div>
+        <button class="btn btn-s" onclick="allocateSC()">Allocate</button>
+      </div>
+      
+      <h4 style="font-size:11px;margin:14px 0 6px">📤 Bulk Upload from Excel</h4>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px;margin-bottom:8px;font-size:10px;color:#78350f;line-height:1.5">
+        <b>Excel Format:</b> P Label | Start Jn | End Jn | Contractor Name<br>
+        System will auto-match P-label to alignment. Contractor automatically add ho jayega agar naya hai.<br>
+        <button class="btn btn-sm btn-p" style="margin-top:4px" onclick="downloadSCTemplate()">📥 Download Template</button>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Upload Excel</label><input type="file" id="sc-upload-file" accept=".xlsx,.xls,.csv" style="font-size:11px"></div>
+        <button class="btn btn-p" onclick="bulkUploadSC()">📤 Upload & Allocate</button>
+      </div>
+      <div id="sc-upload-status" style="margin-top:6px;font-size:11px"></div>
+      
+      <h4 style="font-size:11px;margin:14px 0 6px">Current Allocations</h4>
+      <div id="sc-alloc-tbl"></div>
+    </div>
+
+    <!-- COST ANALYSIS -->
+    <div id="s-cr-cost" class="sp" style="display:none">
+      <div class="fr">
+        <div class="fg"><label>Alignment</label><select id="cc-al" onchange="renderCost()"><option value="all">All Alignments</option></select></div>
+      </div>
+      <div id="cc-stats" class="stats" style="margin-top:8px"></div>
+      <div id="cc-area" style="margin-top:10px"></div>
+    </div>
+
+    <!-- REVENUE -->
+    <div id="s-cr-rev" class="sp" style="display:none">
+      <div style="background:#f0fff4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:10px;color:#166534;line-height:1.6">
+        <b>Revenue:</b> Client se milne wala amount — alignment/P-label wise. Revenue = Laid length × Revenue Rate per meter (dia-wise). Aap custom revenue bhi add kar sakte ho.
+      </div>
+      <h4 style="font-size:11px;margin-bottom:6px">Revenue Rates (₹ per Running Meter — Client Rate)</h4>
+      <div id="cr-rev-rates"></div>
+      <div class="fr" style="margin-top:8px">
+        <div class="fg"><label>Dia (mm)</label><input id="rv-dia" type="number" style="width:80px"></div>
+        <div class="fg"><label>Revenue Rate (₹/m)</label><input id="rv-rate" type="number" style="width:110px"></div>
+        <button class="btn btn-p" onclick="addRevRate()">+ Add</button>
+      </div>
+      <div class="fr" style="margin-top:10px">
+        <div class="fg"><label>Alignment</label><select id="rv-al" onchange="renderRev()"><option value="all">All</option></select></div>
+      </div>
+      <div id="rv-area" style="margin-top:10px"></div>
+    </div>
+
+    <!-- P&L SUMMARY -->
+    <div id="s-cr-pnl" class="sp" style="display:none">
+      <div class="fr">
+        <div class="fg"><label>Alignment</label><select id="pnl-al" onchange="renderPnL()"><option value="all">All</option></select></div>
+      </div>
+      <div id="pnl-stats" class="stats" style="margin-top:8px"></div>
+      <div id="pnl-area" style="margin-top:10px"></div>
+    </div>
+
+    <!-- SC REPORT -->
+    <div id="s-cr-scr" class="sp" style="display:none">
+      <div style="background:#f0f7ff;border:1px solid #bdd8ff;border-radius:8px;padding:10px;margin-bottom:10px;font-size:10px;color:var(--tx2)">
+        <b>Sub-Contractor wise</b> laying & gap summary with P-label and alignment details.
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Filter SC</label><select id="scr-filter" onchange="renderSCReport()"><option value="all">All Contractors</option></select></div>
+        <button class="btn btn-o btn-sm" onclick="exportSCReport()">📥 Export</button>
+      </div>
+      <div id="scr-stats" class="stats" style="margin-top:8px"></div>
+      <div id="scr-area" style="margin-top:10px"></div>
+    </div>
+  </div></div>
+</div>
+
+<div id="s-planner" class="sec"><div class="cd"><div class="cd-h"><h2>📅 Planner & WhatsApp</h2></div><div class="cd-b">
+  <div class="stb"><button class="st-btn on" onclick="sTab('s-pd',this)">📅 Plan Dates</button><button class="st-btn" onclick="sTab('s-wc',this)">📱 Contacts</button><button class="st-btn" onclick="sTab('s-ws',this)">💬 WhatsApp</button></div>
+  <div id="s-pd" class="sp"><div class="fr"><div class="fg"><label>Alignment</label><select id="pd-al" onchange="pdAlCh()"></select></div><div class="fg"><label>Pipe</label><select id="pd-pl" onchange="pdPlCh()"></select></div></div><div id="pd-tbl"></div></div>
+  <div id="s-wc" class="sp" style="display:none"><div id="wa-cl"></div><div class="fr" style="margin-top:8px"><div class="fg"><label>Name</label><input id="wc-n" style="width:140px"></div><div class="fg"><label>Phone (91...)</label><input id="wc-p" style="width:140px"></div><button class="btn btn-p" onclick="addWC()">+ Add</button></div></div>
+  <div id="s-ws" class="sp" style="display:none"><div class="fr"><div class="fg"><label>Alignment</label><select id="ws-al" onchange="genWM()"></select></div><div class="fg"><label>Send To</label><select id="ws-to"></select></div></div><div class="fg" style="margin:8px 0"><label>Message</label><textarea id="ws-msg" rows="10" style="width:100%;font-size:10px;font-family:'JetBrains Mono',monospace"></textarea></div><div class="fr"><button class="btn btn-wa" onclick="sendWA()">💬 WhatsApp</button><button class="btn btn-o" onclick="navigator.clipboard.writeText(document.getElementById('ws-msg').value);toast('Copied')">📋 Copy</button><button class="btn btn-o" onclick="genWM()">🔄</button></div></div>
+</div></div></div>
+<div id="s-gsync" class="sec"><div class="cd"><div class="cd-h"><h2>☁️ Cloud Sync — Google Drive</h2></div><div class="cd-b">
+  <div style="background:#f0f7ff;border:1px solid #bdd8ff;border-radius:8px;padding:12px;margin-bottom:10px;font-size:10px;color:var(--tx2);line-height:1.7">
+    <b>☁️ AUTO-SYNC ENABLED:</b> Jab bhi aap koi data change karoge (laying update, gap close, cost entry, etc.), 3 second baad automatically Google Sheet mein save ho jayega. Kisi bhi PC se data pull kar sakte ho.<br>
+    <b>Setup:</b> Apps Script URL neeche paste karein → sab data cloud mein auto-save hoga. Dusre PC pe file kholein → "⬇️ Cloud" button dabayein → poora data aa jayega.
+  </div>
+  <div class="fr">
+    <div class="fg"><label>Apps Script URL</label><input id="gs-url" style="width:420px" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <button class="btn btn-p" onclick="gsSaveUrl()">💾 Save</button>
+    <button class="btn btn-o" onclick="gsPing()">🔍 Test</button></div>
+  <div class="fr" style="margin-top:6px">
+    <button class="btn btn-s" onclick="forceCloudPush()">⬆️ Force Push ALL Data</button>
+    <button class="btn btn-o" onclick="cloudPull()">⬇️ Pull ALL Data</button>
+  </div>
+  <div id="gs-st" style="margin-top:8px;font-size:11px"></div>
+  <div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:10px"><h4 style="font-size:11px;margin-bottom:6px">💾 Local Backup</h4><div class="fr"><button class="btn btn-o" onclick="expJSON()">📥 JSON</button><div class="fg"><label>Restore</label><input type="file" id="imp-f" accept=".json" style="font-size:10px"></div><button class="btn btn-p" onclick="impJSON()">📤 Import</button></div></div>
+</div></div></div>
+<!-- MONTHLY TRACKER -->
+<div id="s-monthly" class="sec">
+  <div class="cd"><div class="cd-h"><h2>📅 Monthly Progress Tracker</h2>
+    <div style="display:flex;gap:6px"><button class="btn btn-o btn-sm" onclick="printMonthly()">🖨️ Print</button></div></div>
+  <div class="cd-b">
+    <div style="background:#f0f7ff;border:1px solid #bdd8ff;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--tx2);line-height:1.6">
+      <b>Kaise use karein:</b><br>
+      1️⃣ Alignment aur P-label select karein<br>
+      2️⃣ <b>"📸 Record Monthly Snapshot"</b> button dabayein — ye us P-label ki current laying/gap status save karega<br>
+      3️⃣ Har month end pe snapshot lein — neeche month-wise strip chart comparison dikhega<br>
+      4️⃣ Agar P-label mein koi update karna hai to <b>"Update Data"</b> tab use karein, phir wapas yahan aake snapshot lein
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Alignment</label><select id="mt-al" onchange="mtAlCh()"></select></div>
+      <div class="fg"><label>Pipe Label</label><select id="mt-pl" onchange="renderMT()"></select></div>
+      <button class="btn btn-p" onclick="openMTSnapshot()">📸 Record Snapshot</button>
+      <button class="btn btn-o" onclick="quickUpdateAndSnapshot()">⚡ Quick Update</button>
+      <button class="btn btn-s" onclick="bulkSnapshot()">📸 Bulk All P-labels</button>
+      <button class="btn btn-o" onclick="printAlignMonthly()">🖨️ Print Alignment</button>
+    </div>
+    <div id="mt-area"></div>
+  </div></div>
+</div>
+</div>
+<div id="tt" class="tt"></div>
+<div id="mo" class="mo"><div class="mo-c"><div class="mo-h"><h3 id="mo-t"></h3><button class="mo-x" onclick="closeM()">&times;</button></div><div class="mo-b" id="mo-b"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const INIT={"alignments": [{"name": "Alignment-1", "header": {"title": "STRIP CHART \u2014 PIPELINE LAYING PROGRESS", "project": "Project: Upper Narmada Water Supply Scheme   |   Alignment-2 (Sawalkhedi Line)   ", "summary": "Total Scope: 36,663 m   |   Total Laid: 25,513.02 m   |   Total Gap: 11,281.95 m   |   Overall Progress: 69.6%"}, "pipes": [{"sr": 1, "label": "P-1001", "start_node": "PMP-1 WTP", "end_node": "J-700", "dia": 900, "material": "MS", "scope": 3681, "pct": "45.2%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 24.4, "length": 24.4, "type": "GAP", "gap_reason": "WTP Connectivity", "site_reason": "WTP Pump house connectivity", "incharge": "Muralikrishna"}, {"ch_start": 24.4, "ch_end": 608.17, "length": 583.77, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 608.17, "ch_end": 1269.43, "length": 661.26, "type": "GAP", "gap_reason": "Crop", "site_reason": "Crop issue", "incharge": "Muralikrishna"}, {"ch_start": 1269.43, "ch_end": 2062.93, "length": 793.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2062.93, "ch_end": 2161.73, "length": 98.8, "type": "GAP", "gap_reason": "Crop", "site_reason": "Crop issue", "incharge": "Muralikrishna"}, {"ch_start": 2161.73, "ch_end": 2447.01, "length": 285.28, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2447.01, "ch_end": 3681, "length": 1233.99, "type": "GAP", "gap_reason": "Laying Not Started Yet", "site_reason": "Not Started yet", "incharge": "Muralikrishna"}]}, {"sr": 2, "label": "P-1002", "start_node": "J-700", "end_node": "J-701", "dia": 900, "material": "MS", "scope": 3079, "pct": "60.1%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 143.44, "length": 143.44, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "Farm issue & HARD ROCK", "incharge": "Muralikrishna"}, {"ch_start": 143.44, "ch_end": 205.58, "length": 62.14, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 205.58, "ch_end": 349.94, "length": 144.36, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "black stone  & Farm issue ", "incharge": "Muralikrishna"}, {"ch_start": 349.94, "ch_end": 2138.42, "length": 1788.48, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2138.42, "ch_end": 3079, "length": 940.58, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "Maan river & black stone ", "incharge": "Muralikrishna"}]}, {"sr": 3, "label": "P-1003", "start_node": "J-701", "end_node": "J-702", "dia": 900, "material": "MS", "scope": 1721, "pct": "57.8%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 24.86, "length": 24.86, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 24.86, "ch_end": 473.74, "length": 448.88, "type": "GAP", "gap_reason": "Crop", "site_reason": "CROP", "incharge": "Muralikrishna"}, {"ch_start": 473.74, "ch_end": 784.13, "length": 310.4, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 784.13, "ch_end": 1072.42, "length": 288.29, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "NALA CROSSING & BLACK STONE", "incharge": "Muralikrishna"}, {"ch_start": 1072.42, "ch_end": 1620.47, "length": 548.05, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1620.47, "ch_end": 1818.29, "length": 197.82, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "River & Hard rock", "incharge": "Muralikrishna"}, {"ch_start": 1818.29, "ch_end": 1930.07, "length": 111.78, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 4, "label": "P-1004", "start_node": "J-702", "end_node": "J-703", "dia": 700, "material": "MS", "scope": 2333, "pct": "76.7%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 360.3, "length": 360.3, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Muralikrishna"}, {"ch_start": 360.3, "ch_end": 1593, "length": 1232.7, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1593, "ch_end": 1775.44, "length": 182.44, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Muralikrishna"}, {"ch_start": 1775.44, "ch_end": 2333, "length": 557.56, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 5, "label": "P-1005", "start_node": "J-703", "end_node": "J-704", "dia": 700, "material": "MS", "scope": 156, "pct": "97.3%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 151.82, "length": 151.82, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 151.82, "ch_end": 156, "length": 4.18, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Muralikrishna"}]}, {"sr": 6, "label": "P-1006", "start_node": "J-704", "end_node": "J-706", "dia": 700, "material": "MS", "scope": 2163, "pct": "71.8%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 0.37, "length": 0.37, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Muralikrishna"}, {"ch_start": 0.37, "ch_end": 196.53, "length": 196.16, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 196.53, "ch_end": 284.48, "length": 87.95, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "DUE TO CANAL ", "incharge": "Muralikrishna"}, {"ch_start": 284.48, "ch_end": 1094.27, "length": 809.79, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1094.27, "ch_end": 1147.16, "length": 52.9, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "Road crossing", "incharge": "Muralikrishna"}, {"ch_start": 1147.16, "ch_end": 1694.67, "length": 547.51, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1694.67, "ch_end": 2163, "length": 468.33, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "HARD  ROCK", "incharge": "Muralikrishna"}]}, {"sr": 7, "label": "P-1007", "start_node": "J-706", "end_node": "J-708", "dia": 700, "material": "MS", "scope": 2594, "pct": "88.6%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 34.14, "length": 34.14, "type": "GAP", "gap_reason": "Crop", "site_reason": "CROP ", "incharge": "Muralikrishna"}, {"ch_start": 34.14, "ch_end": 1348.87, "length": 1314.72, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1350.03, "ch_end": 1947.82, "length": 597.79, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1947.82, "ch_end": 1963.32, "length": 15.5, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "15.50 mtr  GAP  due to black stone", "incharge": "Muralikrishna"}, {"ch_start": 1963.32, "ch_end": 2349, "length": 385.68, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2349, "ch_end": 2594, "length": 245, "type": "GAP", "gap_reason": "Crop", "site_reason": "VILLAGE & CROP", "incharge": "Muralikrishna"}]}, {"sr": 8, "label": "P-1008", "start_node": "J-708", "end_node": "J-710", "dia": 700, "material": "MS", "scope": 1297, "pct": "82.0%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 233.78, "length": 233.78, "type": "GAP", "gap_reason": "Crop", "site_reason": "Gap due to Crop", "incharge": "Muralikrishna"}, {"ch_start": 233.78, "ch_end": 1297, "length": 1063.21, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 9, "label": "P-1009", "start_node": "J-710", "end_node": "J-711", "dia": 700, "material": "MS", "scope": 637, "pct": "100.3%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 638.75, "length": 638.75, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 10, "label": "P-1011", "start_node": "J-711", "end_node": "J-712", "dia": 700, "material": "MS", "scope": 2429, "pct": "94.3%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 2141.2, "length": 2141.2, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2141.2, "ch_end": 2180.9, "length": 39.7, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "MPMJSY Road Crossing", "incharge": "Muralikrishna"}, {"ch_start": 2180.9, "ch_end": 2330.35, "length": 149.45, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 11, "label": "P-1012", "start_node": "J-712", "end_node": "J-713", "dia": 700, "material": "MS", "scope": 317, "pct": "110.0%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 348.8, "length": 348.8, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 12, "label": "P-1013", "start_node": "J-713", "end_node": "J-715", "dia": 700, "material": "MS", "scope": 467, "pct": "72.0%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 65.7, "length": 65.7, "type": "GAP", "gap_reason": "Crop", "site_reason": "Farm issue", "incharge": "Muralikrishna"}, {"ch_start": 65.7, "ch_end": 152.89, "length": 87.19, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 152.89, "ch_end": 189.39, "length": 36.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "GAP DUE TO  NALA CROSSING", "incharge": "Muralikrishna"}, {"ch_start": 189.39, "ch_end": 438.31, "length": 248.93, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 438.31, "ch_end": 467, "length": 28.69, "type": "GAP", "gap_reason": "Junctions", "site_reason": "CONNECTIVITY", "incharge": "Muralikrishna"}]}, {"sr": 13, "label": "P-1014", "start_node": "J-715", "end_node": "J-718", "dia": 700, "material": "MS", "scope": 2277, "pct": "65.5%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 496.35, "length": 496.35, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "CROP AND HARD ROCK", "incharge": "Muralikrishna"}, {"ch_start": 496.35, "ch_end": 519.35, "length": 23, "type": "LAID", "gap_reason": "", "site_reason": "Pushing done by KP Enterprises", "incharge": "Muralikrishna"}, {"ch_start": 519.35, "ch_end": 766.68, "length": 247.33, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "CROP AND HARD ROCK & VILLAGE", "incharge": "Muralikrishna"}, {"ch_start": 766.68, "ch_end": 1189.34, "length": 422.66, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 1189.34, "ch_end": 1251.57, "length": 62.23, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Muralikrishna"}, {"ch_start": 1251.57, "ch_end": 2296.7, "length": 1045.13, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 14, "label": "P-1015", "start_node": "J-718", "end_node": "J-720", "dia": 700, "material": "MS", "scope": 1078, "pct": "88.4%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 952.5, "length": 952.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 952.5, "ch_end": 1078, "length": 125.5, "type": "GAP", "gap_reason": "Road Related", "site_reason": "ROAD SHOULDER ISSUE ", "incharge": "Muralikrishna"}]}, {"sr": 15, "label": "P-1016", "start_node": "J-720", "end_node": "J-724", "dia": 700, "material": "MS", "scope": 2765, "pct": "86.5%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 284.38, "length": 284.38, "type": "GAP", "gap_reason": "Crop", "site_reason": "ROAD SHOULDER ISSUE & CROP", "incharge": "Muralikrishna"}, {"ch_start": 284.38, "ch_end": 2101.95, "length": 1817.57, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2101.95, "ch_end": 2191.57, "length": 89.63, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Muralikrishna"}, {"ch_start": 2191.57, "ch_end": 2765, "length": 573.43, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}]}, {"sr": 16, "label": "P-1017", "start_node": "J-724", "end_node": "J-728", "dia": 700, "material": "MS", "scope": 1014, "pct": "85.7%", "incharge": "Muralikrishna", "segments": [{"ch_start": 30.55, "ch_end": 899.13, "length": 868.59, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 899.13, "ch_end": 1014, "length": 114.87, "type": "GAP", "gap_reason": "Road Related", "site_reason": "PWD ROAD SHOULDER ISSUE", "incharge": "Muralikrishna"}]}, {"sr": 17, "label": "P-1018", "start_node": "J-728", "end_node": "J-730", "dia": 700, "material": "MS", "scope": 784, "pct": "0.0%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 0, "length": 784, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Muralikrishna"}]}, {"sr": 18, "label": "P-1019", "start_node": "J-730", "end_node": "J-733", "dia": 700, "material": "MS", "scope": 1111, "pct": "58.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 239.31, "length": 239.31, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 239.31, "ch_end": 886.85, "length": 647.54, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 886.85, "ch_end": 1111, "length": 224.15, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 19, "label": "P-1020(1)", "start_node": "J-10534", "end_node": "J-736", "dia": 700, "material": "MS", "scope": 1539, "pct": "99.1%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 1524.92, "length": 1524.92, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1524.92, "ch_end": 1539, "length": 14.08, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 20, "label": "P-1020(2)", "start_node": "J-733", "end_node": "J-10534", "dia": 700, "material": "MS", "scope": 1104, "pct": "28.2%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 694.53, "length": 694.53, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 694.53, "ch_end": 893.9, "length": 199.37, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 893.9, "ch_end": 950.9, "length": 57, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 950.9, "ch_end": 1063.05, "length": 112.15, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1063.05, "ch_end": 1104, "length": 40.95, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 21, "label": "P-1021", "start_node": "J-736", "end_node": "J-737", "dia": 700, "material": "MS", "scope": 562, "pct": "100.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 562, "length": 562, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 22, "label": "P-1022(1)", "start_node": "J-737", "end_node": "J-10540", "dia": 700, "material": "MS", "scope": 1382, "pct": "34.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 99.62, "length": 99.62, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 99.62, "ch_end": 451.24, "length": 351.62, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 451.24, "ch_end": 825, "length": 373.76, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 825, "ch_end": 1382, "length": 557, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 23, "label": "P-1022(2)", "start_node": "J-10540", "end_node": "J-748", "dia": 700, "material": "MS", "scope": 1851, "pct": "70.8%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 9.87, "length": 9.87, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 9.87, "ch_end": 309, "length": 299.13, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 309, "ch_end": 335.5, "length": 26.5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 335.5, "ch_end": 1347.62, "length": 1012.12, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1347.62, "ch_end": 1413, "length": 65.38, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1413, "ch_end": 1851, "length": 438, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 24, "label": "P-1025", "start_node": "J-748", "end_node": "IPS-15", "dia": 500, "material": "DI K-9", "scope": 322, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 322, "type": "GAP", "gap_reason": "Laying Not Started Yet", "site_reason": "Not Started yet", "incharge": "Yogesh shinde"}]}]}, {"name": "Alignment-2", "header": {"title": "STRIP CHART \u2014 PIPELINE LAYING PROGRESS", "project": "Project: Sanwalakhedi\u2013Surani Water Supply Scheme   |   Alignment-1 (Surani Line)   |   Zone: CWFM-13", "summary": "Total Scope: 29,480 m   |   Total Laid: 23,045.5 m   |   Total Gap: 6,579.63 m   |   Overall Progress: 78.2%"}, "pipes": [{"sr": 4, "label": "P-1010", "start_node": "J-702", "end_node": "J-705", "dia": 700, "material": "MS", "scope": 3781, "pct": "47.1%", "incharge": "Muralikrishna", "segments": [{"ch_start": 0, "ch_end": 212.59, "length": 212.59, "type": "GAP", "gap_reason": "Road Related", "site_reason": "PMGSY ROAD & NALA CROSSING ", "incharge": "Muralikrishna"}, {"ch_start": 212.59, "ch_end": 750.61, "length": 538.02, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 750.61, "ch_end": 907.49, "length": 156.88, "type": "GAP", "gap_reason": "Road Related", "site_reason": "MPRDC ROAD SHOULDER PERMISSION", "incharge": "Muralikrishna"}, {"ch_start": 907.49, "ch_end": 2152, "length": 1244.51, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Muralikrishna"}, {"ch_start": 2152, "ch_end": 3781, "length": 1629, "type": "GAP", "gap_reason": "Hard Rock", "site_reason": "MAAN DAM NALA & BLACK STONE", "incharge": "Muralikrishna"}]}, {"sr": 5, "label": "P-1079", "start_node": "J-705", "end_node": "J-714", "dia": 500, "material": "DI K-9", "scope": 2094, "pct": "80.5%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 335.5, "length": 335.5, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Gap Village Area", "incharge": "Yogesh shinde"}, {"ch_start": 335.5, "ch_end": 1730.43, "length": 1394.93, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1730.43, "ch_end": 1804.29, "length": 73.86, "type": "GAP", "gap_reason": "Road Related - ROW", "site_reason": "PMJSY CAUSE WAY", "incharge": "Yogesh shinde"}, {"ch_start": 1804.29, "ch_end": 2094, "length": 289.71, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 6, "label": "P-1082", "start_node": "J-714", "end_node": "J-732", "dia": 500, "material": "DI K-9", "scope": 3866, "pct": "93.9%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 687.5, "length": 687.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 687.5, "ch_end": 778.28, "length": 90.78, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "PMJSY road Crossig", "incharge": "Yogesh shinde"}, {"ch_start": 778.28, "ch_end": 1925, "length": 1146.72, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1925, "ch_end": 1991, "length": 66, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": " Due to cannal crossing", "incharge": "Yogesh shinde"}, {"ch_start": 1991, "ch_end": 2150.5, "length": 159.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2150.5, "ch_end": 2238.5, "length": 88, "type": "GAP", "gap_reason": "Road Related - ROW", "site_reason": " PMGSY ROW issue", "incharge": "Yogesh shinde"}, {"ch_start": 2238.5, "ch_end": 3875.95, "length": 1637.45, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 7, "label": "P-1084", "start_node": "J-732", "end_node": "J-735", "dia": 500, "material": "DI K-9", "scope": 526, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 526, "type": "GAP", "gap_reason": "Laying Not Started Yet", "site_reason": "No Laying", "incharge": "Yogesh shinde"}]}, {"sr": 8, "label": "P-1087", "start_node": "J-735", "end_node": "J-744", "dia": 500, "material": "DI K-9", "scope": 641, "pct": "52.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 305.5, "length": 305.5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 305.5, "ch_end": 641, "length": 335.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 9, "label": "P-1088", "start_node": "J-744", "end_node": "J-757", "dia": 450, "material": "DI K-9", "scope": 970, "pct": "98.4%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0.53, "length": 0.53, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 0.53, "ch_end": 955.22, "length": 954.69, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 955.22, "ch_end": 970, "length": 14.78, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction gap", "incharge": "Yogesh shinde"}]}, {"sr": 10, "label": "P-1089", "start_node": "J-757", "end_node": "J-759", "dia": 450, "material": "DI K-9", "scope": 1323, "pct": "67.1%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 558, "length": 558, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 558, "ch_end": 600, "length": 42, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Gap due to cannel", "incharge": "Yogesh shinde"}, {"ch_start": 600, "ch_end": 930, "length": 330, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 930, "ch_end": 1323, "length": 393, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}]}, {"sr": 11, "label": "P-1125(1)", "start_node": "J-759", "end_node": "J-10465", "dia": 400, "material": "DI K-9", "scope": 1684, "pct": "80.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 300, "length": 300, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 300, "ch_end": 1584, "length": 1284, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1584, "ch_end": 1585.86, "length": 1.86, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}, {"ch_start": 1585.86, "ch_end": 1654.57, "length": 68.71, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1654.57, "ch_end": 1684, "length": 29.43, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 12, "label": "P-387", "start_node": "J-10465", "end_node": "J-816", "dia": 400, "material": "DI K-9", "scope": 4350, "pct": "85.5%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 270, "length": 270, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 270, "ch_end": 817, "length": 547, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Gap Village Area (Utawad)", "incharge": "Yogesh shinde"}, {"ch_start": 817, "ch_end": 4264.84, "length": 3447.84, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 4264.84, "ch_end": 4350, "length": 85.16, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 13, "label": "P-1156", "start_node": "J-816", "end_node": "J-840", "dia": 400, "material": "DI K-9", "scope": 3679, "pct": "94.5%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 133.42, "length": 133.42, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 133.42, "ch_end": 206, "length": 72.58, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 206, "ch_end": 1278, "length": 1072, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1278, "ch_end": 1385.5, "length": 107.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Nala Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1385.5, "ch_end": 1941.5, "length": 556, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1941.5, "ch_end": 2013, "length": 71.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Nala Gap", "incharge": "Yogesh shinde"}, {"ch_start": 2013, "ch_end": 3727.5, "length": 1714.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 14, "label": "P-1177", "start_node": "J-840", "end_node": "J-841", "dia": 400, "material": "DI K-9", "scope": 149, "pct": "101.5%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 151.21, "length": 151.21, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 15, "label": "P-1265", "start_node": "J-841", "end_node": "J-844", "dia": 350, "material": "DI K-9", "scope": 1871, "pct": "88.8%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 15, "length": 15, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}, {"ch_start": 15, "ch_end": 1047.2, "length": 1032.2, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1047.2, "ch_end": 1235.2, "length": 188, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1235.2, "ch_end": 1865.2, "length": 630, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1865.2, "ch_end": 1871, "length": 5.8, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}]}, {"sr": 16, "label": "P-1349(1)", "start_node": "J-844", "end_node": "J-10523", "dia": 350, "material": "DI K-9", "scope": 1242, "pct": "91.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 804.2, "length": 804.2, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 804.2, "ch_end": 822.2, "length": 18, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 822.2, "ch_end": 1152.4, "length": 330.2, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1152.4, "ch_end": 1242, "length": 89.6, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}]}, {"sr": 17, "label": "P-1092(1)", "start_node": "J-10523", "end_node": "J-823", "dia": 350, "material": "DI K-9", "scope": 1552, "pct": "38.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 306, "length": 306, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 306, "ch_end": 900, "length": 594, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 900, "ch_end": 1552, "length": 652, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 18, "label": "P-1092(2)", "start_node": "J-823", "end_node": "J-10522", "dia": 350, "material": "DI K-9", "scope": 1452, "pct": "89.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 122, "length": 122, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Gap due to cannel", "incharge": "Yogesh shinde"}, {"ch_start": 122, "ch_end": 1418.2, "length": 1296.2, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1418.2, "ch_end": 1452, "length": 33.8, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}]}, {"sr": 19, "label": "P-1421(2)", "start_node": "J-828", "end_node": "IPS-19", "dia": 250, "material": "DI K-7", "scope": 300, "pct": "128.1%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 384.44, "length": 384.44, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}]}, {"name": "Alignment-3", "header": {"title": "STRIP CHART \u2014 PIPELINE LAYING PROGRESS", "project": "Project: Upper Narmada Water Supply Scheme   |   Alignment-3 (78 Chikatyabad Line)   |   Zone: CWFM-13", "summary": "Total Scope: 43,451 m   |   Total Laid: 27,726.1 m   |   Total Gap: 16,263 m   |   Overall Progress: 63.81%"}, "pipes": [{"sr": 1, "label": "P-1042", "start_node": "J-705", "end_node": "J-716", "dia": 500, "material": "DI K-9", "scope": 9826, "pct": "58.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 313.5, "length": 313.5, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 313.5, "ch_end": 533.5, "length": 220, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 533.5, "ch_end": 541.28, "length": 7.78, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}, {"ch_start": 541.28, "ch_end": 1259.5, "length": 718.22, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1259.5, "ch_end": 1309, "length": 49.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Canal Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1309, "ch_end": 1993, "length": 684, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1993, "ch_end": 3525.5, "length": 1532.5, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 3525.5, "ch_end": 3960, "length": 434.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 3960, "ch_end": 4059.5, "length": 99.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Canal Gap", "incharge": "Yogesh shinde"}, {"ch_start": 4059.5, "ch_end": 4774, "length": 714.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 4774, "ch_end": 6523, "length": 1749, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 6523, "ch_end": 7447, "length": 924, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 7447, "ch_end": 7491, "length": 44, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Canal Gap", "incharge": "Yogesh shinde"}, {"ch_start": 7491, "ch_end": 7876, "length": 385, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 7876, "ch_end": 7942, "length": 66, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "GapPMGSY & SH Road Crossing", "incharge": "Yogesh shinde"}, {"ch_start": 7942, "ch_end": 8515.22, "length": 573.22, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 8515.22, "ch_end": 8580, "length": 64.78, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Canal Gap", "incharge": "Yogesh shinde"}, {"ch_start": 8580, "ch_end": 9493, "length": 913, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 9493, "ch_end": 9663.5, "length": 170.5, "type": "GAP", "gap_reason": "School", "site_reason": "School Gap", "incharge": "Yogesh shinde"}, {"ch_start": 9663.5, "ch_end": 9801, "length": 137.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 9801, "ch_end": 9826, "length": 25, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}]}, {"sr": 2, "label": "P-1043", "start_node": "J-716", "end_node": "J-727", "dia": 500, "material": "DI K-9", "scope": 4619, "pct": "81.7%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 104.5, "length": 104.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 104.5, "ch_end": 187, "length": 82.5, "type": "GAP", "gap_reason": "Road Related - ROW", "site_reason": "PMGSY &  SH ROW Issue", "incharge": "Yogesh shinde"}, {"ch_start": 187, "ch_end": 1380.5, "length": 1193.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1380.5, "ch_end": 2062.5, "length": 682, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Akelra Village &  Cannel Crossing", "incharge": "Yogesh shinde"}, {"ch_start": 2062.5, "ch_end": 4361.5, "length": 2299, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 4361.5, "ch_end": 4405.5, "length": 44, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "Gap road Crossing", "incharge": "Yogesh shinde"}, {"ch_start": 4405.5, "ch_end": 4581.5, "length": 176, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 4581.5, "ch_end": 4619, "length": 37.5, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Gap Nagar Palika Road & Village Road", "incharge": "Yogesh shinde"}]}, {"sr": 3, "label": "P-1044", "start_node": "J-727", "end_node": "J-738", "dia": 500, "material": "DI K-9", "scope": 4185, "pct": "82.2%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 33, "length": 33, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}, {"ch_start": 33, "ch_end": 500.5, "length": 467.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 500.5, "ch_end": 676.5, "length": 176, "type": "GAP", "gap_reason": "Petrol Pump", "site_reason": "Gap to petrol pump", "incharge": "Yogesh shinde"}, {"ch_start": 676.5, "ch_end": 841.5, "length": 165, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 841.5, "ch_end": 995.5, "length": 154, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "River crossing", "incharge": "Yogesh shinde"}, {"ch_start": 995.5, "ch_end": 1562, "length": 566.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1562, "ch_end": 1853.5, "length": 291.5, "type": "GAP", "gap_reason": "Local Issue", "site_reason": "Gap due to local issue", "incharge": "Yogesh shinde"}, {"ch_start": 1853.5, "ch_end": 2079, "length": 225.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2079, "ch_end": 2158.13, "length": 79.13, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "River crossing", "incharge": "Yogesh shinde"}, {"ch_start": 2158.13, "ch_end": 2692.09, "length": 533.96, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2692.09, "ch_end": 2697.59, "length": 5.5, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "Road Crossing", "incharge": "Yogesh shinde"}, {"ch_start": 2697.59, "ch_end": 2719.59, "length": 22, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2719.59, "ch_end": 2726.86, "length": 7.27, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 2726.86, "ch_end": 4185.42, "length": 1458.56, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 4, "label": "P-1045", "start_node": "J-738", "end_node": "J-740", "dia": 500, "material": "DI K-9", "scope": 814, "pct": "98.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 797.5, "length": 797.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 797.5, "ch_end": 814, "length": 16.5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 5, "label": "P-1046", "start_node": "J-740", "end_node": "J-746", "dia": 500, "material": "DI K-9", "scope": 1427, "pct": "70.4%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 395.79, "length": 395.79, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 395.79, "ch_end": 1400, "length": 1004.21, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1400, "ch_end": 1427, "length": 27, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}]}, {"sr": 6, "label": "P-1063", "start_node": "J-746", "end_node": "J-754", "dia": 400, "material": "DI K-9", "scope": 2300, "pct": "92.1%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 50, "length": 50, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 50, "ch_end": 2168.36, "length": 2118.36, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2168.36, "ch_end": 2300, "length": 131.64, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Gap  due to river and village crossing", "incharge": "Yogesh shinde"}]}, {"sr": 7, "label": "P-1065", "start_node": "J-754", "end_node": "J-758", "dia": 400, "material": "DI K-9", "scope": 897, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 897, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 8, "label": "P-1067", "start_node": "J-758", "end_node": "J-765", "dia": 400, "material": "DI K-9", "scope": 2347, "pct": "100.8%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 140, "length": 140, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 140, "ch_end": 1478, "length": 1338, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1478, "ch_end": 1550, "length": 72, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1550, "ch_end": 2578.7, "length": 1028.7, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 9, "label": "P-1075", "start_node": "J-765", "end_node": "J-768", "dia": 400, "material": "DI K-9", "scope": 512, "pct": "43.5%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 222.5, "length": 222.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 222.5, "ch_end": 512, "length": 289.5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 10, "label": "P-1077", "start_node": "J-768", "end_node": "J-774", "dia": 400, "material": "DI K-9", "scope": 2760, "pct": "84.8%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 357, "length": 357, "type": "GAP", "gap_reason": "Village Crossing", "site_reason": "Village Gap", "incharge": "Yogesh shinde"}, {"ch_start": 357, "ch_end": 2539.71, "length": 2182.71, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2539.71, "ch_end": 2560.71, "length": 21, "type": "GAP", "gap_reason": "Road Crossing", "site_reason": "Road crossing and bend", "incharge": "Yogesh shinde"}, {"ch_start": 2560.71, "ch_end": 2718.21, "length": 157.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2718.21, "ch_end": 2760, "length": 41.79, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 11, "label": "P-1080", "start_node": "J-774", "end_node": "J-782", "dia": 350, "material": "DI K-9", "scope": 2281, "pct": "43.7%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 164, "length": 164, "type": "GAP", "gap_reason": "Crop", "site_reason": "Crop Area", "incharge": "Yogesh shinde"}, {"ch_start": 164, "ch_end": 1160, "length": 996, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 1160, "ch_end": 2281, "length": 1121, "type": "GAP", "gap_reason": "Road Related - ROW", "site_reason": "Row not Clear", "incharge": "Yogesh shinde"}]}, {"sr": 12, "label": "P-1083", "start_node": "J-782", "end_node": "J-787", "dia": 350, "material": "DI K-9", "scope": 1434, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 1434, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 13, "label": "P-1090", "start_node": "J-787", "end_node": "J-789", "dia": 300, "material": "DI K-9", "scope": 879, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 879, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 14, "label": "P-1091", "start_node": "J-789", "end_node": "J-797", "dia": 300, "material": "DI K-9", "scope": 2178, "pct": "32.7%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 165, "length": 165, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 165, "ch_end": 878, "length": 713, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 878, "ch_end": 2178, "length": 1300, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 15, "label": "P-1094", "start_node": "J-797", "end_node": "J-800", "dia": 250, "material": "DI K-9", "scope": 775, "pct": "47.1%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 409.65, "length": 409.65, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}, {"ch_start": 409.65, "ch_end": 775, "length": 365.35, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 16, "label": "P-1096", "start_node": "J-800", "end_node": "J-806", "dia": 250, "material": "DI K-9", "scope": 322, "pct": "63.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 115.5, "length": 115.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 115.5, "ch_end": 233.65, "length": 118.15, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Nala Gap", "incharge": "Yogesh shinde"}, {"ch_start": 233.65, "ch_end": 322, "length": 88.35, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}, {"sr": 17, "label": "P-1098", "start_node": "J-806", "end_node": "J-814", "dia": 250, "material": "DI K-9", "scope": 2041, "pct": "42.7%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 67.5, "length": 67.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 67.5, "ch_end": 265, "length": 197.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Gap Nalla & Agriculture land", "incharge": "Yogesh shinde"}, {"ch_start": 265, "ch_end": 358.5, "length": 93.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 358.5, "ch_end": 1306.5, "length": 948, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 1306.5, "ch_end": 2016, "length": 709.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 2016, "ch_end": 2041, "length": 25, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 18, "label": "P-1110", "start_node": "J-814", "end_node": "J-815", "dia": 250, "material": "DI K-7", "scope": 873, "pct": "87.6%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 11.15, "length": 11.15, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}, {"ch_start": 11.15, "ch_end": 776.15, "length": 765, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 776.15, "ch_end": 873, "length": 96.85, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}]}, {"sr": 19, "label": "P-1112", "start_node": "J-815", "end_node": "J-817", "dia": 250, "material": "DI K-7", "scope": 960, "pct": "83.4%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 800.5, "length": 800.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 800.5, "ch_end": 960, "length": 159.5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 20, "label": "P-1115", "start_node": "J-817", "end_node": "J-820", "dia": 200, "material": "DI K-7", "scope": 132, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0, "length": 132, "type": "GAP", "gap_reason": "Long Time Comment - WIP", "site_reason": "WIP", "incharge": "Yogesh shinde"}]}, {"sr": 21, "label": "P-1116", "start_node": "J-820", "end_node": "J-827", "dia": 200, "material": "DI K-7", "scope": 945, "pct": "87.3%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 0.4, "length": 0.4, "type": "GAP", "gap_reason": "Junctions", "site_reason": "Junction Gap", "incharge": "Yogesh shinde"}, {"ch_start": 0.4, "ch_end": 539.4, "length": 539, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 539.4, "ch_end": 654, "length": 114.6, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 654, "ch_end": 940, "length": 286, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 940, "ch_end": 945, "length": 5, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}]}, {"sr": 22, "label": "P-384(1)", "start_node": "J-827", "end_node": "J-10562", "dia": 200, "material": "DI K-7", "scope": 292, "pct": "0.0%", "incharge": "Yogesh shinde", "segments": []}, {"sr": 23, "label": "P-1245", "start_node": "J-10562", "end_node": 78, "dia": 150, "material": "DI K-7", "scope": 652, "pct": "64.6%", "incharge": "Yogesh shinde", "segments": [{"ch_start": 0, "ch_end": 38, "length": 38, "type": "GAP", "gap_reason": "OHT Connectivity", "site_reason": "Gap OHT connectivity", "incharge": "Yogesh shinde"}, {"ch_start": 38, "ch_end": 203, "length": 165, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 203, "ch_end": 365, "length": 162, "type": "GAP", "gap_reason": "No Reason Mentioned", "site_reason": "No Reason Gap", "incharge": "Yogesh shinde"}, {"ch_start": 365, "ch_end": 500.5, "length": 135.5, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}, {"ch_start": 500.5, "ch_end": 837, "length": 336.5, "type": "GAP", "gap_reason": "CD Work (River/Nallah)", "site_reason": "Canal Gap", "incharge": "Yogesh shinde"}, {"ch_start": 837, "ch_end": 958, "length": 121, "type": "LAID", "gap_reason": "", "site_reason": "", "incharge": "Yogesh shinde"}]}]}], "gap_colors": {"No Reason Mentioned": "#D3D3D3", "Village Crossing": "#FF6B6B", "Crop": "#98FB98", "Hard Rock": "#C0C0C0", "Long Time Comment - WIP": "#FF8C00", "CD Work (River/Nallah)": "#87CEEB", "Junctions": "#DA70D6", "Laying Not Started Yet": "#FFD700", "Road Related": "#FFA07A", "Road Related - ROW": "#FFB347", "OHT Connectivity": "#5F9EA0", "No Data Received From Site": "#DCDCDC", "Road Crossing": "#DEB887", "Agency Left": "#FF69B4", "Local Issue": "#FA8072", "Petrol Pump": "#F0E68C", "School": "#9370DB", "IOCL Crossing": "#20B2AA", "Fiber Line damaged": "#808080", "WTP Connectivity": "#48D1CC", "Connectivity": "#00CED1"}};
+const REASONS=['No Reason Mentioned','Village Crossing','Crop','Hard Rock','Long Time Comment - WIP','CD Work (River/Nallah)','Junctions','Laying Not Started Yet','Road Related','Road Related - ROW','OHT Connectivity','No Data Received From Site','Road Crossing','Agency Left','Local Issue','Petrol Pump','School','IOCL Crossing','Fiber Line damaged','WTP Connectivity','Connectivity'];
+const GC={'No Reason Mentioned':'#c8c8c0','Village Crossing':'#ff9999','Crop':'#a8e6a0','Hard Rock':'#b0b0b0','Long Time Comment - WIP':'#ffb366','CD Work (River/Nallah)':'#88ccee','Junctions':'#d8a0e8','Laying Not Started Yet':'#ffe066','Road Related':'#ffb899','Road Related - ROW':'#ffc880','OHT Connectivity':'#80c8c0','No Data Received From Site':'#d8d8d0','Road Crossing':'#ddc8a0','Agency Left':'#ff99c0','Local Issue':'#ffa0a0','Petrol Pump':'#f0e680','School':'#b0a0d8','IOCL Crossing':'#60c8b0','Fiber Line damaged':'#a0a0a0','WTP Connectivity':'#70d8d0','Connectivity':'#50d8e0'};
+const LC='#6ee7a0',LDK='#16a34a';
+let D;
+function load(){const s=localStorage.getItem('pls_v8');if(s){try{D=JSON.parse(s);sanitize();return}catch(e){}}D=JSON.parse(JSON.stringify(INIT));sanitize()}
+function save(){localStorage.setItem('pls_v8',JSON.stringify(D));autoCloudSync()}
+function autoCloudSync(){
+  if(_skipAutoSync)return; // don't sync during pull
+  if(window._syncTimer)clearTimeout(window._syncTimer);
+  window._syncTimer=setTimeout(()=>{
+    const u=gsGetUrl();if(!u)return;
+    const pkg={action:'pushAll',pipeline:D,cost:getCostData(),contacts:getWC(),timestamp:new Date().toISOString()};
+    const dot=document.getElementById('sync-dot');if(dot)dot.style.background='#f59e0b';
+    fetch(u,{method:'POST',body:JSON.stringify(pkg),redirect:'follow'}).then(r=>r.json()).then(d=>{
+      if(d.success){if(dot){dot.style.background='#22c55e';dot.title='Synced: '+new Date().toLocaleTimeString()}
+        console.log('☁️ Auto-synced:',d.message)}
+      else{if(dot)dot.style.background='#ef4444';console.warn('Sync error:',d.error)}
+    }).catch(e=>{if(dot)dot.style.background='#ef4444';console.warn('Sync failed:',e.message)})},3000)}
+
+let _skipAutoSync=false; // prevent sync loop during pull
+function cloudPull(silent){
+  const u=gsGetUrl();if(!u){if(!silent)alert('Apps Script URL set karein ☁️ Sync tab mein');return}
+  if(!silent)toast('⬇️ Pulling from cloud...');
+  const dot=document.getElementById('sync-dot');if(dot)dot.style.background='#f59e0b';
+  fetch(u+'?action=pullAll',{redirect:'follow'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{
+    if(d.error){if(!silent)toast('❌ '+d.error);if(dot)dot.style.background='#ef4444';return}
+    let msg=[];_skipAutoSync=true;
+    if(d.pipeline&&d.pipeline.alignments&&d.pipeline.alignments.length>0){
+      D=d.pipeline;sanitize();localStorage.setItem('pls_v8',JSON.stringify(D));msg.push(d.pipeline.alignments.length+' alignments')}
+    if(d.cost&&(d.cost.rates||d.cost.subCons||d.cost.revRates)){
+      localStorage.setItem('pls_cost_v1',JSON.stringify(d.cost));msg.push('cost data')}
+    if(d.contacts&&d.contacts.length>0){
+      localStorage.setItem('wa_c2',JSON.stringify(d.contacts));msg.push(d.contacts.length+' contacts')}
+    _skipAutoSync=false;
+    if(msg.length){refreshAll();if(dot)dot.style.background='#22c55e';
+      if(!silent)toast('✅ Pulled: '+msg.join(', '));
+      console.log('☁️ Cloud pull:',msg.join(', '))}
+    else{if(!silent)toast('No data found in cloud');if(dot)dot.style.background='#d4d4d4'}
+  }).catch(e=>{if(!silent)toast('❌ '+e.message);if(dot)dot.style.background='#ef4444';console.warn('Pull failed:',e.message)})}
+function sanitize(){D.alignments.forEach(a=>{a.pipes.forEach(p=>{if(!p.revised_scope)p.revised_scope=null;if(!p.scope_change_reason)p.scope_change_reason='';if(p.actual_scope===undefined)p.actual_scope=null;if(!p.monthly_snapshots)p.monthly_snapshots=[];p.segments.forEach(s=>{if(s.type!=='LAID'){if(!s.gap_reason||!REASONS.includes(s.gap_reason)){if(!s.site_reason&&s.gap_reason)s.site_reason=s.gap_reason;s.gap_reason='No Reason Mentioned'}if(!s.pending_since)s.pending_since='';else s.pending_since=normDate(s.pending_since)}if(!s.closed_date)s.closed_date='';else s.closed_date=normDate(s.closed_date);if(!s.planned_date)s.planned_date='';else s.planned_date=normDate(s.planned_date);if(!s.followups)s.followups=[]})})})}
+
+// Normalize any date format to YYYY-MM-DD (for HTML date input)
+function normDate(v){
+  if(!v)return '';
+  v=String(v).trim();
+  // Already YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  // DD-MM-YYYY or DD/MM/YYYY
+  let m=v.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+  if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  // YYYY/MM/DD
+  m=v.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  // DD-Mon-YYYY (e.g. 07-May-2025)
+  const months={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+  m=v.match(/^(\d{1,2})[-\/\s](\w{3})[-\/\s](\d{4})$/i);
+  if(m&&months[m[2].toLowerCase()])return m[3]+'-'+months[m[2].toLowerCase()]+'-'+m[1].padStart(2,'0');
+  // Excel serial number (e.g. 45784)
+  const num=Number(v);
+  if(num>40000&&num<60000){const d=new Date((num-25569)*86400000);return d.toISOString().slice(0,10)}
+  // Try Date parse as fallback
+  const d=new Date(v);
+  if(!isNaN(d.getTime())&&d.getFullYear()>2000)return d.toISOString().slice(0,10);
+  return v}function resetD(){if(!confirm('Reset?'))return;localStorage.removeItem('pls_v8');load();refreshAll();toast('Reset')}
+function fmt(n){return n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:1})}
+function sn(v){const n=Number(v);return isNaN(n)?0:n}
+function fmtD(v){if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:v}
+function getSC(ai,pi){const cd=getCostData();const ci=cd.allocations?cd.allocations[ai+'_'+pi]:undefined;return(cd.subCons&&cd.subCons[ci])?cd.subCons[ci].name:'—'}
+function getSCList(){const cd=getCostData();return cd.subCons||[]}
+function pc(p){return parseFloat(p)>=85?'ph':parseFloat(p)>=50?'pm':'pl'}
+function calcP(p){let l=0,g=0;p.segments.forEach(s=>{const len=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start));if(s.type==='LAID')l+=len;else g+=len});const rawScope=sn(p.revised_scope||p.scope);const sc=rawScope>0?rawScope:(l+g);if(sn(p.scope)===0&&sc>0)p.scope=Math.round(sc*100)/100;return{laid:l,gap:g,scope:sc,origScope:sn(p.scope),pct:sc>0?(l/sc*100):0}}
+function calcA(a){let ts=0,tl=0,tg=0;a.pipes.forEach(p=>{const s=calcP(p);ts+=s.scope;tl+=s.laid;tg+=s.gap});return{ts,tl,tg,pct:ts>0?(tl/ts*100):0}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}
+function today(){return new Date().toISOString().split('T')[0]}
+function openM(t,b){document.getElementById('mo-t').textContent=t;document.getElementById('mo-b').innerHTML=b;document.getElementById('mo').classList.add('on')}
+function closeM(){document.getElementById('mo').classList.remove('on')}
+function goTab(id,btn){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on','print-t'));document.getElementById('s-'+id).classList.add('on');document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');({dashboard:renderDash,stripchart:renderSC,manage:initM,gapreport:renderGR,setup:initSetup,planner:initPlan,variation:renderVR,monthly:initMT,costing:initCosting})[id]?.()}
+function sTab(id,btn){document.querySelectorAll('.sp').forEach(p=>p.style.display='none');document.getElementById(id).style.display='block';btn.parentElement.querySelectorAll('.st-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+
+// === DASHBOARD with grouping + create buttons ===
+function renderDash(){
+  let ts=0,tl=0,tg=0;D.alignments.forEach(a=>{const s=calcA(a);ts+=s.ts;tl+=s.tl;tg+=s.tg});const op=ts>0?(tl/ts*100):0;
+  document.getElementById('dash-stats').innerHTML=`<div class="st"><div class="st-l">Scope</div><div class="st-v b">${fmt(ts)}m</div></div><div class="st"><div class="st-l">Laid</div><div class="st-v g">${fmt(tl)}m</div></div><div class="st"><div class="st-l">Gap</div><div class="st-v r">${fmt(tg)}m</div></div><div class="st"><div class="st-l">Progress</div><div class="st-v ${pc(op)}">${op.toFixed(1)}%</div></div><div class="st"><div class="st-l">Alignments</div><div class="st-v">${D.alignments.length}</div></div><div class="st"><div class="st-l">Pipes</div><div class="st-v">${D.alignments.reduce((a,b)=>a+b.pipes.length,0)}</div></div>`;
+  document.getElementById('dash-actions').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p" onclick="goTab('setup',document.querySelectorAll('.nb')[3])">+ New Alignment</button><button class="btn btn-o" onclick="goTab('setup',document.querySelectorAll('.nb')[3]);setTimeout(()=>sTab('s-np',document.querySelectorAll('.st-btn')[2]),100)">+ New Pipe</button></div>`;
+  let h='';
+  D.alignments.forEach((a,ai)=>{const st=calcA(a);
+    h+=`<div class="dash-group" id="dg-${ai}"><div class="dash-group-header" onclick="toggleGroup(${ai})"><h3>${a.name} <span style="font-size:11px;font-weight:400;color:var(--tx3)">(${a.pipes.length} pipes)</span></h3><div style="display:flex;align-items:center;gap:12px"><span style="font-size:10px;color:var(--tx3)">Scope:${fmt(st.ts)}m | Laid:${fmt(st.tl)}m | <b style="color:var(--rd)">Gap:${fmt(st.tg)}m</b></span><span class="${pc(st.pct)}" style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace">${st.pct.toFixed(1)}%</span><span class="collapse-icon">▼</span></div></div>
+    <div class="dash-group-body"><table class="dt"><thead><tr><th>Sr</th><th>Pipe</th><th>Dia</th><th>Mat</th><th>Scope</th><th>Revised</th><th>Laid</th><th>Gap</th><th>%</th><th>Incharge</th></tr></thead><tbody>`;
+    a.pipes.forEach(p=>{const ps=calcP(p);const hasRevised=p.revised_scope&&p.revised_scope!=sn(p.scope);
+      h+=`<tr><td>${p.sr||''}</td><td style="font-weight:600">${p.label}</td><td>${p.dia||''}</td><td>${p.material||''}</td><td>${fmt(ps.origScope)}</td><td>${hasRevised?`<span style="color:var(--ac);font-weight:600">${fmt(p.revised_scope)}</span>`:'—'}</td><td>${fmt(ps.laid)}</td><td style="color:var(--rd)">${fmt(ps.gap)}</td><td><span class="${pc(ps.pct)}" style="font-weight:700;font-family:'JetBrains Mono',monospace">${ps.pct.toFixed(1)}%</span></td><td>${p.incharge||''}</td></tr>`});
+    h+=`</tbody></table></div></div>`});
+  document.getElementById('dash-body').innerHTML=h}
+
+function toggleGroup(ai){document.getElementById('dg-'+ai).classList.toggle('collapsed')}
+
+// === STRIP CHART ===
+function popSCS(){document.getElementById('sc-sel').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('')}
+function renderSC(){const ai=parseInt(document.getElementById('sc-sel').value)||0;const a=D.alignments[ai];if(!a)return;const st=calcA(a);
+  let maxCh=0;a.pipes.forEach(p=>{p.segments.forEach(s=>{if(sn(s.ch_end)>maxCh)maxCh=sn(s.ch_end)});if(sn(p.scope)>maxCh)maxCh=sn(p.scope)});maxCh=Math.ceil(maxCh/500)*500||1000;const cw=Math.max(700,maxCh*.2);
+  let h=`<div style="padding:12px 0 6px;border-bottom:2px solid var(--tx);margin-bottom:8px"><h2 style="font-size:14px;font-weight:700">STRIP CHART | ${a.name}</h2><div style="font-size:10px;color:var(--tx2);margin-top:2px">${(a.header.project||'').trim()} | Pipes:${a.pipes.length} | Scope:${fmt(st.ts)}m | Laid:${fmt(st.tl)}m (${st.pct.toFixed(1)}%) | <b style="color:var(--rd)">Gap:${fmt(st.tg)}m</b></div><div style="font-size:9px;color:var(--ac);margin-top:3px" class="no-print">💡 Click any gap to update</div></div><div class="sc-wrap"><div style="min-width:${cw+300}px">`;
+  a.pipes.forEach((p,pi)=>{const ps=calcP(p);
+    h+=`<div class="sc-row"><div class="sc-lbl">${p.label}|ø${p.dia} ${p.material}|${fmt(ps.scope)}m</div><div class="sc-bar" style="width:${cw}px;min-width:${cw}px">`;
+    p.segments.forEach((seg,si)=>{const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));const wpx=(len/maxCh)*cw;const lpx=(sn(seg.ch_start)/maxCh)*cw;const isL=seg.type==='LAID';
+      const gapR=seg.gap_reason||'No Reason Mentioned';const bg=isL?LC:(GC[gapR]||'#ccc');const bc=isL?LDK:'rgba(0,0,0,.15)';const tc=isL?'#065f20':'#1a1a18';const reason=isL?'':gapR;const lt=fmt(len)+'m';
+      let inner='';if(!isL){inner=wpx>30?`<span style="color:${tc};font-size:${wpx>60?7:6}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px">${reason} ${lt}</span>`:`<span style="font-size:5px;color:${tc}">${lt}</span>`}
+      const clk=isL?'':`onclick="gapClick(${ai},${pi},${si})"`;
+      h+=`<div class="sc-seg ${isL?'':'gap-seg'}" style="left:${lpx}px;width:${Math.max(wpx,2)}px;background:${bg};border:1px solid ${bc}" ${clk}
+        onmouseenter="showTT(event,'${p.label}','${seg.type}','${gapR.replace(/'/g,"\\'")}','Ch ${fmt(seg.ch_start)}→${fmt(seg.ch_end)}','${lt}','${(seg.site_reason||'').replace(/'/g,"\\'")}','${(seg.incharge||'').replace(/'/g,"\\'")}','${seg.closed_date||''}','${seg.planned_date||''}','${seg.pending_since||''}')"
+        onmousemove="moveTT(event)" onmouseleave="hideTT()">${inner}</div>`});
+    h+=`</div><div class="sc-pct"><span class="${pc(ps.pct)}">${ps.pct.toFixed(0)}%</span><br><span class="strip-total-gap" style="display:none">Gap:${fmt(ps.gap)}m</span></div></div>`});
+  h+=`<div class="axis" style="width:${cw}px;min-width:${cw}px;margin-left:250px">`;const step=maxCh<=2000?200:maxCh<=5000?500:1000;
+  for(let c=0;c<=maxCh;c+=step)h+=`<div class="tick" style="left:${(c/maxCh)*cw}px"><span style="margin-top:2px">${c.toLocaleString()}</span></div>`;
+  h+=`</div><div class="leg" style="margin-left:250px"><div class="leg-i"><div class="leg-c" style="background:${LC}"></div>Laid</div>`;
+  Object.keys(GC).forEach(r=>{h+=`<div class="leg-i"><div class="leg-c" style="background:${GC[r]}"></div>${r}</div>`});h+=`</div></div></div>`;
+  document.getElementById('sc-area').innerHTML=h}
+
+// GAP CLICK
+function gapClick(ai,pi,si){const seg=D.alignments[ai].pipes[pi].segments[si];const p=D.alignments[ai].pipes[pi];const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));const gapR=seg.gap_reason||'No Reason Mentioned';
+  const ro=REASONS.map(r=>`<option value="${r}" ${gapR===r?'selected':''}>${r}</option>`).join('');
+  openM(`${p.label} | Ch ${fmt(seg.ch_start)}→${fmt(seg.ch_end)}`,`
+    <div style="background:var(--rdbg);border:1px solid #fecaca;border-radius:8px;padding:8px 12px;margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:#991b1b">Gap: ${gapR} | ${fmt(len)}m</div><div style="font-size:10px;color:#7f1d1d">Site: ${seg.site_reason||'—'}</div></div>
+    <div class="stb"><button class="st-btn on" onclick="sTab('gc-1',this)">✅ Full Laid</button><button class="st-btn" onclick="sTab('gc-2',this)">✂️ Partial</button><button class="st-btn" onclick="sTab('gc-3',this)">🔄 Reason</button></div>
+    <div id="gc-1" class="sp"><div class="fr"><div class="fg"><label>Date</label><input id="gc-d1" type="date" value="${today()}"></div></div><button class="btn btn-s" style="margin-top:8px" onclick="doGCL(${ai},${pi},${si})">✅ Convert</button></div>
+    <div id="gc-2" class="sp" style="display:none"><div class="fr"><div class="fg"><label>Laid From</label><input id="gc-ps" type="number" step=".01" value="${seg.ch_start}"></div><div class="fg"><label>Laid To</label><input id="gc-pe" type="number" step=".01" value="${seg.ch_end}"></div><div class="fg"><label>Date</label><input id="gc-d2" type="date" value="${today()}"></div></div><button class="btn btn-s" style="margin-top:8px" onclick="doGCP(${ai},${pi},${si})">✂️ Partial</button></div>
+    <div id="gc-3" class="sp" style="display:none"><div class="fr"><div class="fg"><label>Reason</label><select id="gc-nr">${ro}</select></div><div class="fg"><label>Site</label><input id="gc-ns" value="${seg.site_reason||''}" style="width:180px"></div></div><button class="btn btn-p" style="margin-top:8px" onclick="doGCR(${ai},${pi},${si})">Update</button></div>`)}
+function doGCL(ai,pi,si){const s=D.alignments[ai].pipes[pi].segments[si];s.type='LAID';s.closed_date=document.getElementById('gc-d1').value||today();s.gap_reason='';s.site_reason='';save();closeM();renderSC();toast('✅ Laid')}
+function doGCP(ai,pi,si){const seg=D.alignments[ai].pipes[pi].segments[si];const ls=parseFloat(document.getElementById('gc-ps').value),le=parseFloat(document.getElementById('gc-pe').value);if(isNaN(ls)||isNaN(le)||le<=ls){alert('Invalid');return}const dt=document.getElementById('gc-d2').value||today();const ns=[];const os=sn(seg.ch_start),oe=sn(seg.ch_end);if(ls>os)ns.push({...seg,ch_start:os,ch_end:ls,length:+(ls-os).toFixed(2)});ns.push({ch_start:ls,ch_end:le,length:+(le-ls).toFixed(2),type:'LAID',gap_reason:'',site_reason:'',incharge:seg.incharge,closed_date:dt,planned_date:'',followups:[]});if(le<oe)ns.push({...seg,ch_start:le,ch_end:oe,length:+(oe-le).toFixed(2)});D.alignments[ai].pipes[pi].segments.splice(si,1,...ns);save();closeM();renderSC();toast('✂️ Partial')}
+function doGCR(ai,pi,si){D.alignments[ai].pipes[pi].segments[si].gap_reason=document.getElementById('gc-nr').value;D.alignments[ai].pipes[pi].segments[si].site_reason=document.getElementById('gc-ns').value;save();closeM();renderSC();toast('Updated')}
+
+// TOOLTIP
+function showTT(e,pipe,type,reason,ch,len,site,inc,closed,planned,pending){const t=document.getElementById('tt');t.innerHTML=`<b>${pipe} — ${type==='LAID'?'✅ LAID':'⚠️ GAP'}</b><div class="tt-r"><span>Chainage:</span><span>${ch}</span></div><div class="tt-r"><span>Length:</span><span>${len}</span></div>${type!=='LAID'?`<div class="tt-r"><span>Gap Reason:</span><span>${reason}</span></div><div class="tt-r"><span>Site Detail:</span><span style="font-style:italic;color:#aaa">${site}</span></div>`:''}
+<div class="tt-r"><span>Incharge:</span><span>${inc}</span></div>${pending?`<div class="tt-r"><span>Pending Since:</span><span style="color:#f97316">${fmtD(pending)}</span></div>`:''}${planned?`<div class="tt-r"><span>Planned:</span><span style="color:#f59e0b">${fmtD(planned)}</span></div>`:''}${closed?`<div class="tt-r"><span>Closed:</span><span style="color:#22c55e">${fmtD(closed)}</span></div>`:''}${type!=='LAID'?'<div style="margin-top:3px;font-size:9px;color:#93c5fd">👆 Click to update</div>':''}`;t.style.display='block';moveTT(e)}
+function moveTT(e){const t=document.getElementById('tt');t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-10)+'px'}
+function hideTT(){document.getElementById('tt').style.display='none'}
+
+// === MANAGE ===
+function initM(){document.getElementById('m-al').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');mAlCh()}
+function mAlCh(){const ai=parseInt(document.getElementById('m-al').value);document.getElementById('m-pl').innerHTML=D.alignments[ai].pipes.map((p,i)=>`<option value="${i}">${p.label} (ø${p.dia})</option>`).join('');mPlCh()}
+function mPlCh(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),p=D.alignments[ai].pipes[pi],ps=calcP(p);
+  const hasRev=p.revised_scope&&p.revised_scope!=sn(p.scope);const scName=getSC(ai,pi);
+  document.getElementById('m-info').innerHTML=`<div class="stats" style="margin-top:4px"><div class="st" style="padding:6px 10px"><div class="st-l">Scope</div><div class="st-v" style="font-size:14px">${fmt(ps.origScope)}m${hasRev?` → <span style="color:var(--ac)">${fmt(p.revised_scope)}m</span>`:''}</div></div><div class="st" style="padding:6px 10px"><div class="st-l">Laid</div><div class="st-v g" style="font-size:14px">${fmt(ps.laid)}m</div></div><div class="st" style="padding:6px 10px"><div class="st-l">Gap</div><div class="st-v r" style="font-size:14px">${fmt(ps.gap)}m</div></div><div class="st" style="padding:6px 10px"><div class="st-l">%</div><div class="st-v ${pc(ps.pct)}" style="font-size:14px">${ps.pct.toFixed(1)}%</div></div><div class="st" style="padding:6px 10px"><div class="st-l">Sub-Contractor</div><div class="st-v" style="font-size:12px;color:var(--ac)">${scName}</div></div></div>`;
+  let h=`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Ch Start</th><th>Ch End</th><th>Len</th><th>Type</th><th>Gap Reason</th><th>Site</th><th>Inc</th><th>SC</th><th>Pending Since</th><th>Planned</th><th>Closed</th><th>Act</th></tr></thead><tbody>`;
+  p.segments.forEach((s,si)=>{const isG=s.type!=='LAID';const fuCount=(s.followups||[]).length;const segSC=s.sub_contractor||scName;
+    h+=`<tr class="${isG?'gap-r':'laid-r'}"><td>${si+1}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(s.ch_start)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(s.ch_end)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(s.length)}</td><td><span class="badge ${isG?'b-g':'b-l'}">${s.type}</span></td><td>${isG?(s.gap_reason||'—'):'—'}</td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;color:var(--tx3);font-style:italic">${s.site_reason||'—'}</td><td>${s.incharge||'—'}</td><td style="color:var(--ac);font-weight:600;font-size:10px">${segSC}</td><td>${isG?(s.pending_since?`<span style="color:#c2410c;font-size:10px;font-weight:600">${fmtD(s.pending_since)}</span>`:'—'):'—'}</td><td>${s.planned_date?`<span class="plan-date">${fmtD(s.planned_date)}</span>`:'—'}</td><td>${s.closed_date?fmtD(s.closed_date):'—'}</td>
+    <td style="white-space:nowrap"><button class="btn btn-sm btn-o" onclick="editSeg(${si})">✏️</button><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delSeg(${si})">🗑️</button>${isG?`<button class="btn btn-sm btn-o" style="color:var(--ac)" onclick="openFollowup(${ai},${pi},${si})" title="Follow-ups${fuCount?' ('+fuCount+')':''}">💬${fuCount?'<sup>'+fuCount+'</sup>':''}</button>`:''}</td></tr>`});
+  h+=`</tbody></table></div>`;document.getElementById('m-tbl').innerHTML=h}
+
+// === EDIT PIPE (revised scope) ===
+function modalEditPipe(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),p=D.alignments[ai].pipes[pi];
+  openM(`Edit Pipe — ${p.label}`,`
+    <div class="fr"><div class="fg"><label>Pipe Label</label><input id="ep-lbl" value="${p.label}" style="width:120px"></div><div class="fg"><label>Dia</label><input id="ep-dia" type="number" value="${p.dia}" style="width:80px"></div><div class="fg"><label>Material</label><select id="ep-mat">${['DI K-9','MS','DI K-7','HDPE','GRP'].map(m=>`<option ${p.material===m?'selected':''}>${m}</option>`).join('')}</select></div></div>
+    <div class="fr"><div class="fg"><label>Original Scope (m)</label><input id="ep-scope" type="number" value="${p.scope}" style="width:120px"></div><div class="fg"><label>Revised Scope (m)</label><input id="ep-rscope" type="number" value="${p.revised_scope||''}" placeholder="Leave blank if no change" style="width:160px"></div></div>
+    <div class="fg" style="margin-bottom:8px"><label>Reason for Scope Change</label><select id="ep-reason"><option value="">No Change</option><option value="Reroute Alignment" ${p.scope_change_reason==='Reroute Alignment'?'selected':''}>Reroute Alignment</option><option value="Length Reduced" ${p.scope_change_reason==='Length Reduced'?'selected':''}>Length Reduced</option><option value="Length Increased" ${p.scope_change_reason==='Length Increased'?'selected':''}>Length Increased</option><option value="Design Change" ${p.scope_change_reason==='Design Change'?'selected':''}>Design Change</option><option value="No Gap - Complete at Revised Length" ${p.scope_change_reason==='No Gap - Complete at Revised Length'?'selected':''}>No Gap - Complete at Revised Length</option><option value="Other" ${p.scope_change_reason==='Other'?'selected':''}>Other</option></select></div>
+    <div class="fr"><div class="fg"><label>Start Node</label><input id="ep-sn" value="${p.start_node||''}" style="width:100px"></div><div class="fg"><label>End Node</label><input id="ep-en" value="${p.end_node||''}" style="width:100px"></div><div class="fg"><label>Incharge</label><input id="ep-inc" value="${p.incharge||''}" style="width:140px"></div></div>
+    <button class="btn btn-p" style="margin-top:10px" onclick="doEditPipe(${ai},${pi})">💾 Save</button>`)}
+
+function doEditPipe(ai,pi){const p=D.alignments[ai].pipes[pi];
+  p.label=document.getElementById('ep-lbl').value.trim()||p.label;p.dia=parseInt(document.getElementById('ep-dia').value)||p.dia;p.material=document.getElementById('ep-mat').value;
+  p.scope=parseFloat(document.getElementById('ep-scope').value)||p.scope;
+  const rs=parseFloat(document.getElementById('ep-rscope').value);p.revised_scope=isNaN(rs)?null:rs;
+  p.scope_change_reason=document.getElementById('ep-reason').value;p.start_node=document.getElementById('ep-sn').value.trim();p.end_node=document.getElementById('ep-en').value.trim();p.incharge=document.getElementById('ep-inc').value.trim();
+  save();closeM();mPlCh();toast('Pipe updated')}
+
+// === FOLLOW-UP SYSTEM ===
+function openFollowup(ai,pi,si){const seg=D.alignments[ai].pipes[pi].segments[si];const p=D.alignments[ai].pipes[pi];
+  if(!seg.followups)seg.followups=[];
+  let fuHtml='';seg.followups.forEach((f,fi)=>{
+    fuHtml+=`<div class="fu-item"><span class="fu-date">${fmtD(f.date)}</span><span class="fu-status ${f.status==='Done'?'fu-done':f.status==='Escalated'?'fu-escalated':'fu-pending'}">${f.status}</span><div class="fu-comment">${f.comment}</div></div>`});
+  if(!fuHtml)fuHtml='<p style="font-size:11px;color:var(--tx3)">No follow-ups yet</p>';
+  
+  openM(`Follow-ups — ${p.label} | Ch ${fmt(seg.ch_start)}→${fmt(seg.ch_end)}`,`
+    <div style="background:var(--rdbg);border:1px solid #fecaca;border-radius:6px;padding:6px 10px;margin-bottom:10px;font-size:10px"><b>Gap:</b> ${seg.gap_reason} | ${fmt(seg.length)}m | ${seg.incharge||p.incharge||'—'}</div>
+    <div style="max-height:260px;overflow-y:auto;margin-bottom:12px">${fuHtml}</div>
+    <div style="border-top:1px solid var(--bd);padding-top:10px"><h4 style="font-size:11px;margin-bottom:6px">➕ New Follow-up</h4>
+    <div class="fr"><div class="fg"><label>Date</label><input id="fu-date" type="date" value="${today()}"></div><div class="fg"><label>Status</label><select id="fu-status"><option>Pending</option><option>In Progress</option><option>Done</option><option>Escalated</option></select></div></div>
+    <div class="fg"><label>Comment</label><textarea id="fu-comment" rows="2" style="width:100%;font-size:11px" placeholder="Follow-up details..."></textarea></div>
+    <button class="btn btn-p" style="margin-top:8px" onclick="addFollowup(${ai},${pi},${si})">💾 Save Follow-up</button></div>`)}
+
+function addFollowup(ai,pi,si){const seg=D.alignments[ai].pipes[pi].segments[si];if(!seg.followups)seg.followups=[];
+  const comment=document.getElementById('fu-comment').value.trim();if(!comment){alert('Comment required');return}
+  if(seg.followups.length>=10){alert('Maximum 10 follow-ups');return}
+  seg.followups.push({date:document.getElementById('fu-date').value||today(),status:document.getElementById('fu-status').value,comment});
+  save();openFollowup(ai,pi,si);toast('Follow-up added')}
+
+// Stretch modals (same as before, compact)
+function modalAddStretch(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),p=D.alignments[ai].pipes[pi];const last=p.segments[p.segments.length-1];const ns=last?sn(last.ch_end):0;const ro=REASONS.map(r=>`<option>${r}</option>`).join('');
+  openM('Add Stretch',`<div class="fr"><div class="fg"><label>Type</label><select id="as-t" onchange="document.getElementById('as-gf').style.display=this.value==='GAP'?'flex':'none'"><option>LAID</option><option>GAP</option></select></div><div class="fg"><label>Ch Start</label><input id="as-cs" type="number" step=".01" value="${ns}"></div><div class="fg"><label>Ch End</label><input id="as-ce" type="number" step=".01"></div></div><div class="fr" id="as-gf" style="display:none"><div class="fg"><label>Reason</label><select id="as-gr">${ro}</select></div><div class="fg"><label>Site</label><input id="as-sr" style="width:160px"></div></div><div class="fr"><div class="fg"><label>Incharge</label><input id="as-ic" value="${p.incharge||''}"></div></div><button class="btn btn-p" style="margin-top:8px" onclick="doAS()">Add</button>`)}
+function doAS(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value);const cs=parseFloat(document.getElementById('as-cs').value),ce=parseFloat(document.getElementById('as-ce').value);if(isNaN(cs)||isNaN(ce)||ce<=cs){alert('Invalid');return}const type=document.getElementById('as-t').value;D.alignments[ai].pipes[pi].segments.push({ch_start:cs,ch_end:ce,length:+(ce-cs).toFixed(2),type,gap_reason:type==='GAP'?document.getElementById('as-gr').value:'',site_reason:type==='GAP'?document.getElementById('as-sr').value:'',incharge:document.getElementById('as-ic').value.trim(),closed_date:'',planned_date:'',followups:[]});D.alignments[ai].pipes[pi].segments.sort((a,b)=>sn(a.ch_start)-sn(b.ch_start));save();closeM();mPlCh();toast('Added')}
+function modalGapToLaid(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),p=D.alignments[ai].pipes[pi];const gaps=p.segments.map((s,i)=>({...s,idx:i})).filter(s=>s.type!=='LAID');if(!gaps.length){alert('No gaps');return}const opts=gaps.map(g=>`<option value="${g.idx}">Ch ${fmt(g.ch_start)}→${fmt(g.ch_end)}|${g.gap_reason}(${fmt(g.length)}m)</option>`).join('');
+  openM('Gap→Laid',`<div class="fg" style="margin-bottom:8px"><label>Gap</label><select id="ug-s">${opts}</select></div><div class="fr"><div class="fg"><label>Type</label><select id="ug-t" onchange="document.getElementById('ug-pf').style.display=this.value==='partial'?'flex':'none'"><option value="full">Full</option><option value="partial">Partial</option></select></div><div class="fg"><label>Date</label><input id="ug-d" type="date" value="${today()}"></div></div><div class="fr" id="ug-pf" style="display:none"><div class="fg"><label>From</label><input id="ug-ls" type="number" step=".01"></div><div class="fg"><label>To</label><input id="ug-le" type="number" step=".01"></div></div><button class="btn btn-s" style="margin-top:8px" onclick="doUG()">✅</button>`)}
+function doUG(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),si=parseInt(document.getElementById('ug-s').value);const ct=document.getElementById('ug-t').value,dt=document.getElementById('ug-d').value||today(),seg=D.alignments[ai].pipes[pi].segments[si];if(ct==='full'){seg.type='LAID';seg.gap_reason='';seg.site_reason='';seg.closed_date=dt}else{const ls=parseFloat(document.getElementById('ug-ls').value),le=parseFloat(document.getElementById('ug-le').value);if(isNaN(ls)||isNaN(le)||le<=ls){alert('Invalid');return}const ns=[];const os=sn(seg.ch_start),oe=sn(seg.ch_end);if(ls>os)ns.push({...seg,ch_start:os,ch_end:ls,length:+(ls-os).toFixed(2)});ns.push({ch_start:ls,ch_end:le,length:+(le-ls).toFixed(2),type:'LAID',gap_reason:'',site_reason:'',incharge:seg.incharge,closed_date:dt,planned_date:'',followups:[]});if(le<oe)ns.push({...seg,ch_start:le,ch_end:oe,length:+(oe-le).toFixed(2)});D.alignments[ai].pipes[pi].segments.splice(si,1,...ns)}save();closeM();mPlCh();toast('Done')}
+function modalChangeReason(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),p=D.alignments[ai].pipes[pi];const gaps=p.segments.map((s,i)=>({...s,idx:i})).filter(s=>s.type!=='LAID');if(!gaps.length){alert('No gaps');return}const opts=gaps.map(g=>`<option value="${g.idx}">Ch ${fmt(g.ch_start)}→${fmt(g.ch_end)}|${g.gap_reason}</option>`).join('');const ro=REASONS.map(r=>`<option>${r}</option>`).join('');
+  openM('Change Reason',`<div class="fg" style="margin-bottom:8px"><label>Gap</label><select id="cr-s">${opts}</select></div><div class="fr"><div class="fg"><label>Reason</label><select id="cr-r">${ro}</select></div><div class="fg"><label>Site</label><input id="cr-d" style="width:180px"></div></div><button class="btn btn-p" style="margin-top:8px" onclick="doCR()">Update</button>`)}
+function doCR(){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),si=parseInt(document.getElementById('cr-s').value);D.alignments[ai].pipes[pi].segments[si].gap_reason=document.getElementById('cr-r').value;D.alignments[ai].pipes[pi].segments[si].site_reason=document.getElementById('cr-d').value;save();closeM();mPlCh();toast('Updated')}
+function editSeg(si){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),s=D.alignments[ai].pipes[pi].segments[si];const ro=REASONS.map(r=>`<option ${s.gap_reason===r?'selected':''}>${r}</option>`).join('');
+  const scList=getSCList();const pipeSC=getSC(ai,pi);const segSC=s.sub_contractor||pipeSC;
+  const scOpts=`<option value="">— Pipe Default (${pipeSC}) —</option>`+scList.map(c=>`<option value="${c.name}" ${segSC===c.name?'selected':''}>${c.name}</option>`).join('');
+  openM('Edit #'+(si+1),`<div class="fr"><div class="fg"><label>Type</label><select id="es-t"><option ${s.type==='LAID'?'selected':''}>LAID</option><option ${s.type==='GAP'?'selected':''}>GAP</option></select></div><div class="fg"><label>Ch Start</label><input id="es-cs" type="number" step=".01" value="${s.ch_start}"></div><div class="fg"><label>Ch End</label><input id="es-ce" type="number" step=".01" value="${s.ch_end}"></div></div><div class="fr"><div class="fg"><label>Gap Reason</label><select id="es-gr">${ro}</select></div><div class="fg"><label>Site</label><input id="es-sr" value="${s.site_reason||''}" style="width:150px"></div><div class="fg"><label>Incharge</label><input id="es-ic" value="${s.incharge||''}"></div></div><div class="fr"><div class="fg"><label>Sub-Contractor</label><select id="es-sc" style="min-width:160px">${scOpts}</select></div></div><div class="fr"><div class="fg"><label>Pending Since</label><input id="es-ps" type="date" value="${s.pending_since||''}"></div><div class="fg"><label>Planned</label><input id="es-pd" type="date" value="${s.planned_date||''}"></div><div class="fg"><label>Closed</label><input id="es-cd" type="date" value="${s.closed_date||''}"></div></div><button class="btn btn-p" style="margin-top:8px" onclick="doES(${si})">Save</button>`)}
+function doES(si){const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value),s=D.alignments[ai].pipes[pi].segments[si];const cs=parseFloat(document.getElementById('es-cs').value),ce=parseFloat(document.getElementById('es-ce').value);s.type=document.getElementById('es-t').value;s.ch_start=cs;s.ch_end=ce;s.length=+(ce-cs).toFixed(2);s.gap_reason=s.type==='GAP'?document.getElementById('es-gr').value:'';s.site_reason=s.type==='GAP'?document.getElementById('es-sr').value:'';s.incharge=document.getElementById('es-ic').value.trim();s.sub_contractor=document.getElementById('es-sc').value||'';s.pending_since=document.getElementById('es-ps').value||'';s.closed_date=document.getElementById('es-cd').value||'';s.planned_date=document.getElementById('es-pd').value||'';save();closeM();mPlCh();toast('Saved')}
+function delSeg(si){if(!confirm('Delete?'))return;const ai=parseInt(document.getElementById('m-al').value),pi=parseInt(document.getElementById('m-pl').value);D.alignments[ai].pipes[pi].segments.splice(si,1);save();mPlCh();toast('Deleted')}
+
+// === VARIATION REPORT ===
+function renderVR(){const f=document.getElementById('vr-sel').value;const als=f==='all'?D.alignments:[D.alignments[parseInt(f)]];
+  let h='';let totalOrig=0,totalRevised=0,totalActual=0;
+  als.forEach((a,aIdx)=>{const realAi=f==='all'?aIdx:parseInt(f);
+    h+=`<h3 style="font-size:12px;margin:12px 0 6px;border-bottom:1px solid var(--bd);padding-bottom:4px">${a.name}</h3><table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Design Scope(m)</th><th>Revised Scope(m)<br><span style="font-weight:400;text-transform:none;font-size:8px;color:var(--tx3)">Auto from chainages</span></th><th>Actual Scope(m)<br><span style="font-weight:400;text-transform:none;font-size:8px;color:var(--tx3)">Editable</span></th><th>Variation(m)<br><span style="font-weight:400;text-transform:none;font-size:8px;color:var(--tx3)">Revised−Actual</span></th><th>Var%</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>`;
+    a.pipes.forEach((p,pi)=>{
+      const ps=calcP(p);
+      const designScope=sn(p.scope); // original design scope
+      // Revised scope = auto-calculated from total chainage coverage (laid+gap segments)
+      let revisedScope=0;
+      p.segments.forEach(s=>{revisedScope+=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start))});
+      revisedScope=Math.round(revisedScope*100)/100;
+      // Actual scope = user-editable field, defaults to design scope
+      const actualScope=p.actual_scope!=null?sn(p.actual_scope):designScope;
+      // Variation = Revised Scope - Actual Scope
+      const variation=revisedScope-actualScope;
+      const varPct=actualScope>0?((variation/actualScope)*100):0;
+      totalOrig+=designScope;totalRevised+=revisedScope;totalActual+=actualScope;
+      let status='In Progress';if(ps.laid>=revisedScope&&revisedScope>0)status='Complete';else if(ps.laid===0)status='Not Started';
+      h+=`<tr><td style="font-weight:600">${p.label}</td><td>${p.dia}</td><td>${fmt(designScope)}</td><td style="color:var(--ac);font-weight:600">${fmt(revisedScope)}</td><td style="font-weight:600">${fmt(actualScope)}</td><td class="${variation>=0?'var-positive':'var-negative'}">${variation>0?'+':''}${fmt(variation)}</td><td class="${variation>=0?'var-positive':'var-negative'}">${varPct>0?'+':''}${varPct.toFixed(1)}%</td><td>${p.scope_change_reason||'—'}</td><td><span class="badge ${status==='Complete'?'b-l':status==='Not Started'?'b-g':''}">${status}</span></td><td><button class="btn btn-sm btn-o" onclick="editActualScope(${realAi},${pi})" title="Edit Actual Scope">✏️</button></td></tr>`});
+    h+=`</tbody></table>`});
+  const totalVar=totalRevised-totalActual;
+  h=`<div class="stats"><div class="st"><div class="st-l">Design Scope</div><div class="st-v b">${fmt(totalOrig)}m</div></div><div class="st"><div class="st-l">Revised Scope</div><div class="st-v" style="color:var(--ac)">${fmt(totalRevised)}m</div></div><div class="st"><div class="st-l">Actual Scope</div><div class="st-v g">${fmt(totalActual)}m</div></div><div class="st"><div class="st-l">Variation</div><div class="st-v ${totalVar>=0?'g':'r'}">${totalVar>0?'+':''}${fmt(totalVar)}m</div></div></div>
+  <div style="font-size:10px;color:var(--tx3);margin-bottom:10px;padding:6px 10px;background:var(--sf2);border-radius:6px;border:1px solid var(--bd)">📐 <b>Revised Scope</b> = Auto-calculated from total chainage (Laid + Gap segments) &nbsp;|&nbsp; <b>Actual Scope</b> = Editable design/contract scope &nbsp;|&nbsp; <b>Variation</b> = Revised − Actual</div>`+h;
+  document.getElementById('vr-area').innerHTML=h}
+
+function editActualScope(ai,pi){const p=D.alignments[ai].pipes[pi];const currentActual=p.actual_scope!=null?p.actual_scope:sn(p.scope);
+  let revisedScope=0;p.segments.forEach(s=>{revisedScope+=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start))});
+  openM(`Edit Actual Scope — ${p.label}`,`
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px;line-height:1.6">
+      <b>Design Scope:</b> ${fmt(sn(p.scope))}m<br>
+      <b>Revised Scope (from chainages):</b> ${fmt(revisedScope)}m
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Actual Scope (m)</label><input id="vas-scope" type="number" step="0.01" value="${currentActual}" style="width:160px"></div>
+      <div class="fg"><label>Reason for Change</label><select id="vas-reason">
+        <option value="" ${!p.scope_change_reason?'selected':''}>—</option>
+        <option value="Reroute Alignment" ${p.scope_change_reason==='Reroute Alignment'?'selected':''}>Reroute Alignment</option>
+        <option value="Length Reduced" ${p.scope_change_reason==='Length Reduced'?'selected':''}>Length Reduced</option>
+        <option value="Length Increased" ${p.scope_change_reason==='Length Increased'?'selected':''}>Length Increased</option>
+        <option value="Design Change" ${p.scope_change_reason==='Design Change'?'selected':''}>Design Change</option>
+        <option value="No Gap - Complete at Revised Length" ${p.scope_change_reason==='No Gap - Complete at Revised Length'?'selected':''}>No Gap - Complete at Revised Length</option>
+        <option value="Other" ${p.scope_change_reason==='Other'?'selected':''}>Other</option>
+      </select></div>
+    </div>
+    <button class="btn btn-p" style="margin-top:10px" onclick="doEditActualScope(${ai},${pi})">💾 Save</button>`)}
+
+function doEditActualScope(ai,pi){const p=D.alignments[ai].pipes[pi];
+  const val=parseFloat(document.getElementById('vas-scope').value);
+  p.actual_scope=isNaN(val)?null:val;
+  p.scope_change_reason=document.getElementById('vas-reason').value;
+  save();closeM();renderVR();toast('Actual scope updated')}
+
+function exportVarCSV(){let csv='Alignment,Pipe,Dia,Material,Design Scope,Revised Scope (Chainages),Actual Scope,Variation (Rev-Act),Var%,Change Reason,Status\n';
+  D.alignments.forEach(a=>{a.pipes.forEach(p=>{const ps=calcP(p);const ds=sn(p.scope);let rs=0;p.segments.forEach(s=>{rs+=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start))});rs=Math.round(rs*100)/100;const as=p.actual_scope!=null?sn(p.actual_scope):ds;const v=rs-as;const vp=as>0?((v/as)*100):0;let st='In Progress';if(ps.laid>=rs&&rs>0)st='Complete';
+    csv+=`"${a.name}","${p.label}",${p.dia},"${p.material}",${ds},${rs},${as},${v.toFixed(2)},${vp.toFixed(1)}%,"${p.scope_change_reason||''}","${st}"\n`})});
+  const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Variation_Report.csv';a.click();URL.revokeObjectURL(u);toast('Exported')}
+
+// === GAP REPORT ===
+function popGRS(){document.getElementById('gr-sel').innerHTML='<option value="all">All</option>'+D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');document.getElementById('vr-sel').innerHTML='<option value="all">All</option>'+D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('')}
+function renderGR(){const f=document.getElementById('gr-sel').value;const als=f==='all'?D.alignments:[D.alignments[parseInt(f)]];const gaps=[];const rs={};
+  als.forEach((a,aRealIdx)=>{const ai=f==='all'?aRealIdx:parseInt(f);a.pipes.forEach((p,pi)=>{p.segments.forEach(s=>{if(s.type!=='LAID'){const len=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start));const gR=(s.gap_reason&&REASONS.includes(s.gap_reason))?s.gap_reason:'No Reason Mentioned';
+    const scName=s.sub_contractor||getSC(ai,pi);
+    gaps.push({al:a.name,pipe:p.label,dia:p.dia,cs:s.ch_start,ce:s.ch_end,len,reason:gR,site:(s.site_reason&&s.site_reason!==gR)?s.site_reason:'',inc:s.incharge||p.incharge||'',sc:scName,closed:s.closed_date||'',planned:s.planned_date||'',pending:s.pending_since||'',fuCount:(s.followups||[]).length});
+    if(!rs[gR])rs[gR]={c:0,l:0};rs[gR].c++;rs[gR].l+=len}})})});
+  const tgl=gaps.reduce((a,g)=>a+g.len,0);
+  let h=`<div class="stats"><div class="st"><div class="st-l">Gaps</div><div class="st-v r">${gaps.length}</div></div><div class="st"><div class="st-l">Total Gap</div><div class="st-v r">${fmt(tgl)}m</div></div><div class="st"><div class="st-l">Categories</div><div class="st-v">${Object.keys(rs).length}</div></div></div>`;
+  h+=`<div class="cd"><div class="cd-h"><h2>Gap Reason Summary (Categories Only)</h2></div><div class="cd-b" style="overflow-x:auto"><table class="dt"><thead><tr><th>Gap Reason</th><th>Count</th><th>Length</th><th>%</th><th></th></tr></thead><tbody>`;
+  Object.entries(rs).sort((a,b)=>b[1].l-a[1].l).forEach(([r,d])=>{h+=`<tr><td style="font-weight:600">${r}</td><td>${d.c}</td><td>${fmt(d.l)}m</td><td>${(d.l/tgl*100).toFixed(1)}%</td><td><div style="width:14px;height:8px;background:${GC[r]||'#ccc'};border-radius:2px;border:1px solid rgba(0,0,0,.1)"></div></td></tr>`});
+  h+=`</tbody></table></div></div>`;
+  h+=`<div class="cd"><div class="cd-h"><h2>All Gaps (${gaps.length})</h2></div><div class="cd-b" style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Alignment</th><th>Pipe</th><th>Dia</th><th>Ch Start</th><th>Ch End</th><th>Length</th><th>Gap Reason</th><th>Site</th><th>Inc</th><th>SC</th><th>Pending</th><th>Planned</th><th>F/U</th></tr></thead><tbody>`;
+  gaps.forEach((g,i)=>{const pendDays=g.pending?Math.floor((new Date()-new Date(g.pending))/(86400000)):'';
+    h+=`<tr><td>${i+1}</td><td>${g.al}</td><td style="font-weight:600">${g.pipe}</td><td>${g.dia||''}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.cs)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.ce)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.len)}m</td><td><span style="display:inline-block;width:8px;height:8px;background:${GC[g.reason]||'#ccc'};border-radius:2px;margin-right:3px;vertical-align:middle"></span>${g.reason}</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--tx3);font-style:italic">${g.site}</td><td>${g.inc}</td><td style="color:var(--ac);font-weight:600;font-size:10px">${g.sc}</td><td>${g.pending?`<span style="color:#c2410c;font-size:10px;font-weight:600">${fmtD(g.pending)}</span>${pendDays?` <span style="font-size:9px;color:var(--rd)">(${pendDays}d)</span>`:''}`:'—'}</td><td>${g.planned?`<span class="plan-date">${fmtD(g.planned)}</span>`:'—'}</td><td>${g.fuCount?`💬${g.fuCount}`:'—'}</td></tr>`});
+  h+=`</tbody></table></div></div>`;document.getElementById('gr-area').innerHTML=h}
+
+// === SETUP ===
+function initSetup(){document.getElementById('np-al').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');renderMA()}
+function doNA(){const n=document.getElementById('na-n').value.trim();if(!n){alert('Name');return}D.alignments.push({name:n,header:{title:'',project:document.getElementById('na-p').value,summary:''},pipes:[]});save();refreshAll();toast('"'+n+'" created');document.getElementById('na-n').value=''}
+function doNP(){const ai=parseInt(document.getElementById('np-al').value),l=document.getElementById('np-l').value.trim();if(!l){alert('Label');return}D.alignments[ai].pipes.push({sr:D.alignments[ai].pipes.length+1,label:l,start_node:document.getElementById('np-sn').value.trim(),end_node:document.getElementById('np-en').value.trim(),dia:parseInt(document.getElementById('np-d').value)||500,material:document.getElementById('np-m').value,scope:parseFloat(document.getElementById('np-sc').value)||0,revised_scope:null,scope_change_reason:'',pct:'0%',incharge:document.getElementById('np-ic').value.trim(),segments:[]});save();refreshAll();toast('"'+l+'" added')}
+function renderMA(){let h='';D.alignments.forEach((a,ai)=>{const st=calcA(a);
+    h+=`<div class="cd" style="margin-bottom:6px"><div class="cd-h"><h2>${a.name} <span style="font-size:10px;font-weight:400;color:var(--tx3)">(${a.pipes.length} pipes)</span></h2>
+    <div style="display:flex;gap:4px;align-items:center"><span style="font-size:10px;color:var(--tx3)">${fmt(st.ts)}m | ${st.pct.toFixed(1)}%</span>
+    <button class="btn btn-sm btn-o" onclick="editAlign(${ai})" title="Edit">✏️</button>
+    <button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delAlign(${ai})" title="Delete Alignment">🗑️</button></div></div>
+    <div class="cd-b" style="padding:8px 12px"><table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Scope</th><th>Segs</th><th>Act</th></tr></thead><tbody>`;
+    a.pipes.forEach((p,pi)=>{h+=`<tr><td style="font-weight:600">${p.label}</td><td>${p.dia}</td><td>${fmt(sn(p.scope))}m</td><td>${p.segments.length}</td><td><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delPipe(${ai},${pi})" title="Delete Pipe">🗑️</button></td></tr>`});
+    h+=`</tbody></table></div></div>`});
+  document.getElementById('ma-list').innerHTML=h||'<p style="font-size:11px;color:var(--tx3)">No alignments</p>'}
+function delAlign(ai){const a=D.alignments[ai];if(!confirm('Delete "'+a.name+'" alignment ('+a.pipes.length+' pipes)? Ye wapas nahi aayega!'))return;D.alignments.splice(ai,1);save();refreshAll();toast('Alignment deleted')}
+function delPipe(ai,pi){const p=D.alignments[ai].pipes[pi];if(!confirm('Delete pipe "'+p.label+'"? ('+p.segments.length+' segments)'))return;D.alignments[ai].pipes.splice(pi,1);D.alignments[ai].pipes.forEach((p,i)=>{p.sr=i+1});save();renderMA();toast('Pipe deleted')}
+function editAlign(ai){const a=D.alignments[ai];openM('Edit Alignment',`<div class="fr"><div class="fg"><label>Name</label><input id="ea-n" value="${a.name}" style="width:200px"></div><div class="fg"><label>Project</label><input id="ea-p" value="${a.header.project||''}" style="width:300px"></div></div><button class="btn btn-p" style="margin-top:8px" onclick="doEditAlign(${ai})">Save</button>`)}
+function doEditAlign(ai){D.alignments[ai].name=document.getElementById('ea-n').value.trim()||D.alignments[ai].name;D.alignments[ai].header.project=document.getElementById('ea-p').value;save();closeM();refreshAll();toast('Updated')}
+function doUL(){const file=document.getElementById('ul-f').files[0];if(!file){alert('File');return}const name=document.getElementById('ul-n').value.trim()||'New';const proj=document.getElementById('ul-p').value.trim();const st=document.getElementById('ul-st');st.innerHTML='⏳ Reading...';const reader=new FileReader();reader.onload=function(e){try{
+  const wb=XLSX.read(e.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+  // Find header row
+  let hI=-1;for(let i=0;i<Math.min(15,rows.length);i++){const r=rows[i];if(!r)continue;const j=(r.join(' ')).toLowerCase();if((j.includes('pipe')||j.includes('label'))&&(j.includes('chainage')||j.includes('type')||j.includes('scope'))){hI=i;break}}
+  if(hI<0)for(let i=0;i<rows.length;i++){if(rows[i]&&rows[i].length>5){hI=i;break}}
+  if(hI<0){st.innerHTML='❌ Header row not found';return}
+  const hdr=rows[hI];const cm={};
+  const pat={sr:/^(sr|s\.?\s*no|no\.?|sno)$/i,label:/label|pipe/i,start_node:/start.*node/i,end_node:/end.*node/i,dia:/dia/i,material:/mat/i,scope:/scope|designed.*length|total.*length/i,revised_scope:/revised/i,ch_start:/chainage.*start|ch.*start|from.*ch/i,ch_end:/chainage.*end|ch.*end|to.*ch/i,length:/^length|laying.*length|gap.*length/i,type:/^type$|laid.*gap/i,gap_reason:/gap.*reason|reason/i,site_reason:/site.*reason|remark|detail/i,incharge:/incharge|engineer/i,pending_since:/pending/i,planned_date:/planned/i,scope_reason:/scope.*change|change.*reason/i};
+  hdr.forEach((h,ci)=>{if(!h)return;const hs=String(h).replace(/\n/g,' ').trim();Object.entries(pat).forEach(([k,re])=>{if(re.test(hs)&&cm[k]==null)cm[k]=ci})});
+  
+  // FIXED: Group segments by Pipe Label using a Map
+  // In many Excel files, every row has Sr.No and Pipe Label repeated
+  // We group by label to create ONE pipe per unique P-label
+  const pipeMap=new Map(); // label -> pipe object
+  const pipeOrder=[]; // to maintain order
+  let lastLabel='';
+  
+  for(let i=hI+1;i<rows.length;i++){
+    const r=rows[i];if(!r||r.length<3)continue;
+    
+    // Get label from this row (might be empty for continuation rows)
+    let lbl=cm.label!=null?String(r[cm.label]||'').trim():'';
+    let sr=cm.sr!=null?r[cm.sr]:null;
+    
+    // If label is present, use it; otherwise use last known label
+    if(lbl)lastLabel=lbl;
+    else lbl=lastLabel;
+    
+    if(!lbl)continue; // skip rows without any label context
+    
+    // Create pipe entry if new label
+    if(!pipeMap.has(lbl)){
+      const pipeObj={
+        sr:sr||pipeMap.size+1,
+        label:lbl,
+        start_node:cm.start_node!=null?String(r[cm.start_node]||''):'',
+        end_node:cm.end_node!=null?String(r[cm.end_node]||''):'',
+        dia:cm.dia!=null?Number(r[cm.dia])||0:0,
+        material:cm.material!=null?String(r[cm.material]||''):'',
+        scope:cm.scope!=null?Number(r[cm.scope])||0:0,
+        revised_scope:cm.revised_scope!=null&&r[cm.revised_scope]?Number(r[cm.revised_scope]):null,
+        scope_change_reason:cm.scope_reason!=null?String(r[cm.scope_reason]||''):'',
+        actual_scope:null,pct:'0%',
+        incharge:cm.incharge!=null?String(r[cm.incharge]||'').trim():'',
+        segments:[],monthly_snapshots:[]
+      };
+      pipeMap.set(lbl,pipeObj);
+      pipeOrder.push(lbl);
+    } else {
+      // Update pipe metadata if this row has it (some Excel files have metadata on every row)
+      const existing=pipeMap.get(lbl);
+      if(cm.scope!=null&&Number(r[cm.scope])>0&&existing.scope===0)existing.scope=Number(r[cm.scope]);
+      if(cm.dia!=null&&Number(r[cm.dia])>0&&existing.dia===0)existing.dia=Number(r[cm.dia]);
+      if(cm.material!=null&&r[cm.material]&&!existing.material)existing.material=String(r[cm.material]);
+      if(cm.start_node!=null&&r[cm.start_node]&&!existing.start_node)existing.start_node=String(r[cm.start_node]);
+      if(cm.end_node!=null&&r[cm.end_node]&&!existing.end_node)existing.end_node=String(r[cm.end_node]);
+      if(cm.incharge!=null&&r[cm.incharge]&&!existing.incharge)existing.incharge=String(r[cm.incharge]).trim();
+    }
+    
+    // Add segment if chainage data exists
+    const chS=cm.ch_start!=null?Number(r[cm.ch_start]):NaN;
+    const chE=cm.ch_end!=null?Number(r[cm.ch_end]):NaN;
+    if(!isNaN(chS)&&!isNaN(chE)&&chE>chS){
+      const pipe=pipeMap.get(lbl);
+      pipe.segments.push({
+        ch_start:chS,ch_end:chE,
+        length:(cm.length!=null&&Number(r[cm.length])>0)?Number(r[cm.length]):(chE-chS),
+        type:cm.type!=null?(String(r[cm.type]||'').toUpperCase()==='LAID'?'LAID':'GAP'):'GAP',
+        gap_reason:cm.gap_reason!=null?String(r[cm.gap_reason]||''):'',
+        site_reason:cm.site_reason!=null?String(r[cm.site_reason]||''):'',
+        incharge:cm.incharge!=null?String(r[cm.incharge]||'').trim():(pipeMap.get(lbl).incharge||''),
+        pending_since:cm.pending_since!=null?normDate(String(r[cm.pending_since]||'')):'',
+        planned_date:cm.planned_date!=null?normDate(String(r[cm.planned_date]||'')):'',
+        closed_date:'',followups:[]
+      });
+    }
+  }
+  
+  const pipes=pipeOrder.map(lbl=>pipeMap.get(lbl));
+  // Re-number
+  pipes.forEach((p,i)=>{p.sr=i+1});
+  
+  if(!pipes.length){st.innerHTML='❌ No pipe data found. Check column headers.';return}
+  
+  // Auto-calculate scope if missing (sum of segments)
+  pipes.forEach(p=>{
+    if(!p.scope||p.scope===0){
+      let total=0;p.segments.forEach(s=>{total+=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start))});
+      if(total>0)p.scope=Math.round(total*100)/100;
+    }
+  });
+  
+  D.alignments.push({name,header:{title:'',project:proj,summary:''},pipes});
+  save();refreshAll();
+  const totalSegs=pipes.reduce((a,p)=>a+p.segments.length,0);
+  st.innerHTML=`✅ "${name}" — ${pipes.length} pipes, ${totalSegs} segments uploaded successfully!`;
+}catch(err){st.innerHTML='❌ Error: '+err.message}};reader.readAsArrayBuffer(file)}
+
+// === PLANNER ===
+function initPlan(){document.getElementById('pd-al').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');document.getElementById('ws-al').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');pdAlCh();renderWAC();genWM()}
+function pdAlCh(){const ai=parseInt(document.getElementById('pd-al').value);document.getElementById('pd-pl').innerHTML=D.alignments[ai].pipes.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('');pdPlCh()}
+function pdPlCh(){const ai=parseInt(document.getElementById('pd-al').value),pi=parseInt(document.getElementById('pd-pl').value),p=D.alignments[ai].pipes[pi];const gaps=p.segments.map((s,i)=>({...s,idx:i})).filter(s=>s.type!=='LAID');if(!gaps.length){document.getElementById('pd-tbl').innerHTML='<p style="color:var(--gnd);font-size:11px">✅ No gaps</p>';return}let h=`<table class="dt"><thead><tr><th>#</th><th>Ch</th><th>Len</th><th>Reason</th><th>Planned</th><th></th></tr></thead><tbody>`;gaps.forEach((g,i)=>{h+=`<tr><td>${i+1}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.ch_start)}→${fmt(g.ch_end)}</td><td>${fmt(g.length)}m</td><td>${g.gap_reason}</td><td><input type="date" id="pd-${g.idx}" value="${g.planned_date||''}" style="font-size:10px;padding:3px 5px;border:1px solid var(--bd2);border-radius:4px;font-family:inherit"></td><td><button class="btn btn-sm btn-p" onclick="savePD(${g.idx})">💾</button></td></tr>`});h+=`</tbody></table><button class="btn btn-p" style="margin-top:8px" onclick="saveAllPD()">💾 Save All</button>`;document.getElementById('pd-tbl').innerHTML=h}
+function savePD(si){const ai=parseInt(document.getElementById('pd-al').value),pi=parseInt(document.getElementById('pd-pl').value);D.alignments[ai].pipes[pi].segments[si].planned_date=document.getElementById('pd-'+si).value;save();toast('Saved')}
+function saveAllPD(){const ai=parseInt(document.getElementById('pd-al').value),pi=parseInt(document.getElementById('pd-pl').value);D.alignments[ai].pipes[pi].segments.forEach((s,si)=>{const el=document.getElementById('pd-'+si);if(el)s.planned_date=el.value});save();toast('All saved')}
+function getWC(){try{return JSON.parse(localStorage.getItem('wa_c2')||'[]')}catch(e){return[]}}
+function saveWC(c){localStorage.setItem('wa_c2',JSON.stringify(c));autoCloudSync()}
+function renderWAC(){const c=getWC();let h='';c.forEach((x,i)=>{h+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--bd);border-radius:6px;margin-bottom:4px;font-size:11px"><b style="min-width:120px">${x.name}</b><span style="font-family:'JetBrains Mono',monospace;color:var(--tx2)">${x.phone}</span><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delWC(${i})">🗑️</button></div>`});document.getElementById('wa-cl').innerHTML=h||'<p style="font-size:11px;color:var(--tx3)">No contacts</p>';const sel=document.getElementById('ws-to');if(sel)sel.innerHTML=c.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('')+'<option value="all">📢 All</option>'}
+function addWC(){const n=document.getElementById('wc-n').value.trim(),p=document.getElementById('wc-p').value.trim();if(!n||!p){alert('Both required');return}const c=getWC();c.push({name:n,phone:p});saveWC(c);document.getElementById('wc-n').value='';document.getElementById('wc-p').value='';renderWAC();toast('Added')}
+function delWC(i){const c=getWC();c.splice(i,1);saveWC(c);renderWAC();toast('Removed')}
+function genWM(){const ai=parseInt(document.getElementById('ws-al').value)||0;const a=D.alignments[ai];if(!a)return;const st=calcA(a);let msg=`📊 *PIPELINE LAYING STATUS*\n*${a.name}*\n${(a.header.project||'').trim()}\n━━━━━━━━━━━━━━━━━━━━\n📏 Scope: ${fmt(st.ts)}m\n✅ Laid: ${fmt(st.tl)}m (${st.pct.toFixed(1)}%)\n⚠️ Gap: ${fmt(st.tg)}m\n━━━━━━━━━━━━━━━━━━━━\n\n*GAP DETAILS:*\n`;a.pipes.forEach(p=>{const ps=calcP(p);if(ps.gap<=0)return;msg+=`\n🔹 *${p.label}* (ø${p.dia}) — ${ps.pct.toFixed(0)}%\n   Gap: ${fmt(ps.gap)}m\n`;p.segments.forEach(s=>{if(s.type==='LAID')return;const len=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start));msg+=`   ⚠️ Ch ${fmt(s.ch_start)}→${fmt(s.ch_end)} (${fmt(len)}m) ${s.gap_reason||''}${s.planned_date?' | Plan:'+s.planned_date:''}\n`})});msg+=`\n━━━━━━━━━━━━━━━━━━━━\n📅 ${new Date().toLocaleDateString('en-IN')}\n🏗️ DRAIPL`;document.getElementById('ws-msg').value=msg}
+function sendWA(){const c=getWC();const to=document.getElementById('ws-to').value;const msg=encodeURIComponent(document.getElementById('ws-msg').value);if(to==='all'){c.forEach(x=>{window.open(`https://wa.me/${x.phone}?text=${msg}`,'_blank')});toast('All opened')}else{const x=c[parseInt(to)];if(!x)return;window.open(`https://wa.me/${x.phone}?text=${msg}`,'_blank');toast('Opened for '+x.name)}}
+
+// === EXPORT ===
+function exportGapCSV(){let csv='Alignment,Pipe,Dia,Ch Start,Ch End,Length,Gap Reason,Site Detail,Incharge,Planned,Closed\n';D.alignments.forEach(a=>{a.pipes.forEach(p=>{p.segments.forEach(s=>{if(s.type!=='LAID'){const len=sn(s.length)||(sn(s.ch_end)-sn(s.ch_start));const gR=(s.gap_reason&&REASONS.includes(s.gap_reason))?s.gap_reason:'No Reason Mentioned';csv+=`"${a.name}","${p.label}",${p.dia||''},${s.ch_start},${s.ch_end},${len.toFixed(2)},"${gR}","${(s.site_reason||'').replace(/"/g,'""')}","${s.incharge||''}","${s.planned_date||''}","${s.closed_date||''}"\n`}})})});const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Gap_Report.csv';a.click();URL.revokeObjectURL(u);toast('Exported')}
+function expJSON(){const b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Pipeline_Backup_'+today()+'.json';a.click();URL.revokeObjectURL(u);toast('Downloaded')}
+function impJSON(){const f=document.getElementById('imp-f').files[0];if(!f){alert('Select');return}const r=new FileReader();r.onload=function(e){try{const d=JSON.parse(e.target.result);if(!d.alignments){alert('Invalid');return}if(!confirm('Replace?'))return;D=d;save();refreshAll();toast('Imported')}catch(err){alert(err.message)}};r.readAsText(f)}
+
+// === SYNC ===
+function gsSaveUrl(){const u=document.getElementById('gs-url').value.trim();if(!u){alert('URL');return}localStorage.setItem('gs_url2',u);toast('Saved — Auto-sync enabled!')}
+function gsGetUrl(){const u=localStorage.getItem('gs_url2');try{if(u&&document.getElementById('gs-url'))document.getElementById('gs-url').value=u}catch(e){}return u}
+function gsPing(){const u=gsGetUrl();if(!u){alert('Save URL');return}const st=document.getElementById('gs-st');st.innerHTML='🔍 Testing...';fetch(u+'?action=ping',{redirect:'follow'}).then(r=>r.json()).then(d=>{st.innerHTML=d.status==='ok'?`✅ Connected! ${d.version||''} ${d.timestamp}`:`❌ ${JSON.stringify(d)}`}).catch(err=>st.innerHTML='❌ '+err.message)}
+function forceCloudPush(){const u=gsGetUrl();if(!u){alert('URL save karein');return}const st=document.getElementById('gs-st');st.innerHTML='⬆️ Pushing ALL data...';
+  const pkg={action:'pushAll',pipeline:D,cost:getCostData(),contacts:getWC(),timestamp:new Date().toISOString()};
+  fetch(u,{method:'POST',body:JSON.stringify(pkg),redirect:'follow'}).then(r=>r.json()).then(d=>{
+    if(d.success){st.innerHTML=`✅ ${d.message}`;const dot=document.getElementById('sync-dot');if(dot)dot.style.background='#22c55e'}
+    else st.innerHTML=`❌ ${d.error||JSON.stringify(d)}`}).catch(err=>st.innerHTML='❌ '+err.message)}
+
+// === MONTHLY PROGRESS TRACKER ===
+function initMT(){document.getElementById('mt-al').innerHTML=D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');mtAlCh()}
+function mtAlCh(){const ai=parseInt(document.getElementById('mt-al').value);document.getElementById('mt-pl').innerHTML=D.alignments[ai].pipes.map((p,i)=>`<option value="${i}">${p.label} (ø${p.dia})</option>`).join('');renderMT()}
+
+function renderMT(){
+  const ai=parseInt(document.getElementById('mt-al').value),pi=parseInt(document.getElementById('mt-pl').value);
+  const p=D.alignments[ai].pipes[pi];if(!p)return;
+  const ps=calcP(p);
+  const snapshots=p.monthly_snapshots||[];
+  
+  let maxCh=0;
+  p.segments.forEach(s=>{if(sn(s.ch_end)>maxCh)maxCh=sn(s.ch_end)});
+  if(sn(p.scope)>maxCh)maxCh=sn(p.scope);
+  maxCh=Math.ceil(maxCh/500)*500||1000;
+  const cw=Math.max(500,maxCh*.18);
+  
+  let h=`<div style="margin:12px 0 8px;padding:10px 14px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px">
+    <div style="font-size:13px;font-weight:700">${p.label} | ø${p.dia} ${p.material}</div>
+    <div style="font-size:11px;color:var(--tx2);margin-top:2px">Scope: ${fmt(ps.scope)}m | Current Laid: ${fmt(ps.laid)}m (${ps.pct.toFixed(1)}%) | Gap: ${fmt(ps.gap)}m | Snapshots: ${snapshots.length}</div>
+  </div>`;
+  
+  if(snapshots.length===0){
+    h+=`<div style="padding:30px;text-align:center;color:var(--tx3)">
+      <div style="font-size:32px;margin-bottom:8px">📸</div>
+      <p style="font-size:13px;font-weight:600;margin-bottom:6px">Koi snapshot nahi hai abhi</p>
+      <p style="font-size:11px;line-height:1.6">
+        <b>"📸 Record Monthly Snapshot"</b> button dabayein — current laying status save hogi.<br>
+        Ya <b>"⚡ Quick Update + Snapshot"</b> se ek step mein update + snapshot dono ho jayega.<br>
+        Har month end pe ek snapshot lein — yahan month-wise visual comparison dikhega.
+      </p></div>`;
+  } else {
+    // Progress summary table
+    h+=`<h4 style="font-size:12px;margin:10px 0 6px">📊 Monthly Progress Summary</h4>`;
+    h+=`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>Month</th><th>Laid (m)</th><th>Gap (m)</th><th>Progress</th><th>Monthly Addition</th><th>Gap Closed</th></tr></thead><tbody>`;
+    snapshots.forEach((s,i)=>{
+      const addition=i===0?s.laid:(s.laid-(snapshots[i-1].laid||0));
+      const gapReduced=i===0?0:((snapshots[i-1].gap||0)-s.gap);
+      h+=`<tr><td style="font-weight:600">${s.month}</td><td>${fmt(s.laid)}</td><td>${fmt(s.gap)}</td>
+        <td><div style="display:flex;align-items:center;gap:6px"><div style="width:60px;height:8px;background:var(--bd);border-radius:4px;overflow:hidden"><div style="width:${Math.min(s.pct,100)}%;height:100%;background:${LC};border-radius:4px"></div></div><span class="${pc(s.pct)}" style="font-weight:700;font-size:11px">${s.pct.toFixed(1)}%</span></div></td>
+        <td style="color:${addition>0?'var(--gnd)':'var(--tx3)'};font-weight:600">${addition>0?'+':''}${fmt(addition)}m</td>
+        <td style="color:${gapReduced>0?'var(--gnd)':'var(--tx3)'}">${gapReduced>0?'-':''}${fmt(Math.abs(gapReduced))}m</td></tr>`;
+    });
+    const lastSnap=snapshots[snapshots.length-1];
+    const curAddition=ps.laid-(lastSnap.laid||0);
+    const curGapReduced=(lastSnap.gap||0)-ps.gap;
+    h+=`<tr style="background:rgba(37,99,235,.05);font-weight:600"><td style="color:var(--ac)">📍 Current</td><td>${fmt(ps.laid)}</td><td>${fmt(ps.gap)}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div style="width:60px;height:8px;background:var(--bd);border-radius:4px;overflow:hidden"><div style="width:${Math.min(ps.pct,100)}%;height:100%;background:var(--ac);border-radius:4px"></div></div><span class="${pc(ps.pct)}" style="font-weight:700;font-size:11px">${ps.pct.toFixed(1)}%</span></div></td>
+      <td style="color:${curAddition>0?'var(--gnd)':'var(--tx3)'}">${curAddition>0?'+':''}${fmt(curAddition)}m</td>
+      <td style="color:${curGapReduced>0?'var(--gnd)':'var(--tx3)'}">${curGapReduced>0?'-':''}${fmt(Math.abs(curGapReduced))}m</td></tr>`;
+    h+=`</tbody></table></div>`;
+    
+    // Visual strip chart comparison
+    h+=`<h4 style="font-size:12px;margin:14px 0 8px">📈 Monthly Strip Chart Comparison</h4>`;
+    h+=`<div class="sc-wrap"><div style="min-width:${cw+180}px">`;
+    
+    snapshots.forEach(snap=>{h+=renderMTRow(snap.month,snap.segments||[],maxCh,cw,snap.pct)});
+    h+=renderMTRow('📍 Current',p.segments,maxCh,cw,ps.pct);
+    
+    // Axis
+    h+=`<div class="axis" style="width:${cw}px;min-width:${cw}px;margin-left:120px">`;
+    const step=maxCh<=2000?200:maxCh<=5000?500:1000;
+    for(let c=0;c<=maxCh;c+=step)h+=`<div class="tick" style="left:${(c/maxCh)*cw}px"><span style="margin-top:2px">${c.toLocaleString()}</span></div>`;
+    h+=`</div><div style="text-align:center;font-size:9px;color:var(--tx3);margin:3px 0 0 120px">Chainage (m)</div>`;
+    h+=`<div class="leg" style="margin-left:120px"><div class="leg-i"><div class="leg-c" style="background:${LC}"></div>Laid</div>`;
+    Object.keys(GC).forEach(r=>{h+=`<div class="leg-i"><div class="leg-c" style="background:${GC[r]}"></div>${r}</div>`});
+    h+=`</div></div></div>`;
+  }
+  
+  if(snapshots.length>0){
+    h+=`<div style="margin-top:10px;font-size:10px;color:var(--tx3)">🗑️ Delete snapshot: `;
+    snapshots.forEach((s,i)=>{h+=`<button class="btn btn-sm btn-o" style="color:var(--rd);margin:2px" onclick="delSnapshot(${ai},${pi},${i})">${s.month}</button>`});
+    h+=`</div>`}
+  
+  document.getElementById('mt-area').innerHTML=h}
+
+function renderMTRow(label,segments,maxCh,cw,pct){
+  let h=`<div class="sc-row"><div style="width:120px;min-width:120px;padding-right:8px;font-size:10px;font-weight:600;color:${label.includes('Current')?'var(--ac)':'var(--tx)'}">${label}</div><div class="sc-bar" style="width:${cw}px;min-width:${cw}px">`;
+  segments.forEach(seg=>{
+    const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));
+    const wpx=(len/maxCh)*cw;const lpx=(sn(seg.ch_start)/maxCh)*cw;
+    const isL=seg.type==='LAID';const gapR=seg.gap_reason||'No Reason Mentioned';
+    const bg=isL?LC:(GC[gapR]||'#ccc');const bc=isL?LDK:'rgba(0,0,0,.15)';
+    const tc=isL?'#065f20':'#1a1a18';const lt=fmt(len)+'m';
+    let inner='';
+    if(!isL){inner=wpx>30?`<span style="color:${tc};font-size:${wpx>60?7:6}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px">${gapR} ${lt}</span>`:`<span style="font-size:5px;color:${tc}">${lt}</span>`}
+    h+=`<div style="position:absolute;left:${lpx}px;width:${Math.max(wpx,1)}px;height:100%;background:${bg};border:1px solid ${bc};border-radius:1px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:default"
+      onmouseenter="showTT(event,'${label.replace(/'/g,"\\'")}','${seg.type}','${gapR.replace(/'/g,"\\'")}','Ch ${fmt(seg.ch_start)}→${fmt(seg.ch_end)}','${lt}','${(seg.site_reason||'').replace(/'/g,"\\'")}','${(seg.incharge||'').replace(/'/g,"\\'")}','${seg.closed_date||''}','${seg.planned_date||''}','${seg.pending_since||''}')"
+      onmousemove="moveTT(event)" onmouseleave="hideTT()">${inner}</div>`});
+  h+=`</div><div class="sc-pct"><span class="${pc(pct)}">${pct.toFixed(0)}%</span></div></div>`;
+  return h}
+
+function openMTSnapshot(){
+  const ai=parseInt(document.getElementById('mt-al').value),pi=parseInt(document.getElementById('mt-pl').value);
+  const p=D.alignments[ai].pipes[pi];const ps=calcP(p);
+  const curMonth=new Date().toISOString().slice(0,7);
+  openM('📸 Record Monthly Snapshot — '+p.label,`
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Current state ko snapshot mein save karo. Ye har month ka record rakhega.</div>
+    <div class="fr"><div class="fg"><label>Month</label><input id="ms-month" type="month" value="${curMonth}"></div></div>
+    <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:11px">
+      <b>Current Status:</b> Laid: ${fmt(ps.laid)}m | Gap: ${fmt(ps.gap)}m | Progress: ${ps.pct.toFixed(1)}%
+    </div>
+    <button class="btn btn-p" style="margin-top:8px" onclick="doSaveSnapshot(${ai},${pi})">💾 Save Snapshot</button>`)}
+
+function quickUpdateAndSnapshot(){
+  const ai=parseInt(document.getElementById('mt-al').value),pi=parseInt(document.getElementById('mt-pl').value);
+  const p=D.alignments[ai].pipes[pi];const ps=calcP(p);
+  const curMonth=new Date().toISOString().slice(0,7);
+  const gaps=p.segments.map((s,i)=>({...s,idx:i})).filter(s=>s.type!=='LAID');
+  const gapOpts=gaps.map(g=>`<option value="${g.idx}">Ch ${fmt(g.ch_start)}→${fmt(g.ch_end)} | ${g.gap_reason} (${fmt(g.length)}m)</option>`).join('');
+  
+  openM('⚡ Quick Update + Snapshot — '+p.label,`
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Pehle laying update karo, phir automatically snapshot save hoga.</div>
+    
+    <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:11px">
+      <b>Current:</b> Laid: ${fmt(ps.laid)}m | Gap: ${fmt(ps.gap)}m | ${ps.pct.toFixed(1)}%
+    </div>
+    
+    <h4 style="font-size:11px;margin-bottom:6px">Step 1: Update Laying (optional)</h4>
+    <div class="stb" style="margin-bottom:8px">
+      <button class="st-btn on" onclick="sTab('qu-gap',this)">Convert Gap→Laid</button>
+      <button class="st-btn" onclick="sTab('qu-add',this)">Add New Stretch</button>
+      <button class="st-btn" onclick="sTab('qu-skip',this)">Skip (No Update)</button>
+    </div>
+    
+    <div id="qu-gap" class="sp">
+      ${gaps.length?`<div class="fg" style="margin-bottom:8px"><label>Select Gap to Convert</label><select id="qu-gap-sel">${gapOpts}</select></div>
+      <div class="fr"><div class="fg"><label>Convert</label><select id="qu-gap-type"><option value="full">Full→Laid</option><option value="partial">Partial</option></select></div>
+      <div class="fg"><label>Date</label><input id="qu-gap-date" type="date" value="${today()}"></div></div>
+      <div class="fr" id="qu-gap-partial" style="display:none"><div class="fg"><label>From Ch</label><input id="qu-gap-from" type="number" step=".01"></div><div class="fg"><label>To Ch</label><input id="qu-gap-to" type="number" step=".01"></div></div>
+      <script>document.getElementById('qu-gap-type').onchange=function(){document.getElementById('qu-gap-partial').style.display=this.value==='partial'?'flex':'none'};<\/script>`
+      :'<p style="font-size:11px;color:var(--gnd)">✅ No gaps — all laid!</p>'}
+    </div>
+    
+    <div id="qu-add" class="sp" style="display:none">
+      <div class="fr"><div class="fg"><label>Type</label><select id="qu-add-type"><option>LAID</option><option>GAP</option></select></div>
+      <div class="fg"><label>Ch Start</label><input id="qu-add-cs" type="number" step=".01"></div>
+      <div class="fg"><label>Ch End</label><input id="qu-add-ce" type="number" step=".01"></div></div>
+    </div>
+    
+    <div id="qu-skip" class="sp" style="display:none">
+      <p style="font-size:11px;color:var(--tx3)">No update — sirf current state ka snapshot save hoga.</p>
+    </div>
+    
+    <h4 style="font-size:11px;margin:12px 0 6px;border-top:1px solid var(--bd);padding-top:10px">Step 2: Save Snapshot</h4>
+    <div class="fr"><div class="fg"><label>Month</label><input id="qu-month" type="month" value="${curMonth}"></div></div>
+    <button class="btn btn-p" style="margin-top:10px" onclick="doQuickUpdateSnapshot(${ai},${pi})">💾 Update + Save Snapshot</button>`)}
+
+function doQuickUpdateSnapshot(ai,pi){
+  const p=D.alignments[ai].pipes[pi];
+  
+  // Check which update mode is active
+  const gapPanel=document.getElementById('qu-gap');
+  const addPanel=document.getElementById('qu-add');
+  
+  if(gapPanel&&gapPanel.style.display!=='none'&&document.getElementById('qu-gap-sel')){
+    // Convert gap to laid
+    const si=parseInt(document.getElementById('qu-gap-sel').value);
+    const ct=document.getElementById('qu-gap-type').value;
+    const dt=document.getElementById('qu-gap-date').value||today();
+    const seg=p.segments[si];
+    
+    if(ct==='full'){seg.type='LAID';seg.gap_reason='';seg.site_reason='';seg.closed_date=dt}
+    else{
+      const ls=parseFloat(document.getElementById('qu-gap-from').value),le=parseFloat(document.getElementById('qu-gap-to').value);
+      if(!isNaN(ls)&&!isNaN(le)&&le>ls){
+        const ns=[];const os=sn(seg.ch_start),oe=sn(seg.ch_end);
+        if(ls>os)ns.push({...seg,ch_start:os,ch_end:ls,length:+(ls-os).toFixed(2)});
+        ns.push({ch_start:ls,ch_end:le,length:+(le-ls).toFixed(2),type:'LAID',gap_reason:'',site_reason:'',incharge:seg.incharge,closed_date:dt,planned_date:'',pending_since:'',followups:[]});
+        if(le<oe)ns.push({...seg,ch_start:le,ch_end:oe,length:+(oe-le).toFixed(2)});
+        p.segments.splice(si,1,...ns);
+      }
+    }
+  } else if(addPanel&&addPanel.style.display!=='none'){
+    const cs=parseFloat(document.getElementById('qu-add-cs').value),ce=parseFloat(document.getElementById('qu-add-ce').value);
+    if(!isNaN(cs)&&!isNaN(ce)&&ce>cs){
+      const type=document.getElementById('qu-add-type').value;
+      p.segments.push({ch_start:cs,ch_end:ce,length:+(ce-cs).toFixed(2),type,gap_reason:'',site_reason:'',incharge:p.incharge||'',closed_date:'',planned_date:'',pending_since:'',followups:[]});
+      p.segments.sort((a,b)=>sn(a.ch_start)-sn(b.ch_start));
+    }
+  }
+  
+  // Now save snapshot
+  const month=document.getElementById('qu-month').value;
+  if(!month){alert('Month select karein');return}
+  
+  const ps=calcP(p);
+  if(!p.monthly_snapshots)p.monthly_snapshots=[];
+  const existing=p.monthly_snapshots.findIndex(s=>s.month===month);
+  const snapData={month,laid:ps.laid,gap:ps.gap,scope:ps.scope,pct:ps.pct,segments:JSON.parse(JSON.stringify(p.segments))};
+  
+  if(existing>=0){p.monthly_snapshots[existing]=snapData}
+  else{p.monthly_snapshots.push(snapData);p.monthly_snapshots.sort((a,b)=>a.month.localeCompare(b.month))}
+  
+  save();closeM();renderMT();toast('✅ Updated + Snapshot saved for '+month)}
+
+function doSaveSnapshot(ai,pi){
+  const p=D.alignments[ai].pipes[pi];const ps=calcP(p);
+  const month=document.getElementById('ms-month').value;
+  if(!month){alert('Select month');return}
+  if(!p.monthly_snapshots)p.monthly_snapshots=[];
+  // Check if month already exists
+  const existing=p.monthly_snapshots.findIndex(s=>s.month===month);
+  if(existing>=0){
+    if(!confirm('Snapshot for '+month+' already exists. Overwrite?'))return;
+    p.monthly_snapshots[existing]={month,laid:ps.laid,gap:ps.gap,scope:ps.scope,pct:ps.pct,segments:JSON.parse(JSON.stringify(p.segments))};
+  } else {
+    p.monthly_snapshots.push({month,laid:ps.laid,gap:ps.gap,scope:ps.scope,pct:ps.pct,segments:JSON.parse(JSON.stringify(p.segments))});
+    p.monthly_snapshots.sort((a,b)=>a.month.localeCompare(b.month));
+  }
+  save();closeM();renderMT();toast('Snapshot saved for '+month)}
+
+function delSnapshot(ai,pi,si){
+  if(!confirm('Delete this snapshot?'))return;
+  D.alignments[ai].pipes[pi].monthly_snapshots.splice(si,1);
+  save();renderMT();toast('Snapshot deleted')}
+
+function printMonthly(){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('print-t'));document.getElementById('s-monthly').classList.add('print-t');window.print()}
+
+// === BULK SNAPSHOT for all P-labels ===
+function bulkSnapshot(){
+  const curMonth=new Date().toISOString().slice(0,7);
+  openM('📸 Bulk Snapshot — All P-labels',`
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px;line-height:1.6">
+      Sabhi alignments ke sabhi P-labels ka ek saath monthly snapshot save hoga.<br>
+      Jo P-label mein pehle se is month ka snapshot hai wo overwrite hoga.
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Month</label><input id="bs-month" type="month" value="${curMonth}"></div>
+      <div class="fg"><label>Alignment</label><select id="bs-al"><option value="all">All Alignments</option>${D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('')}</select></div>
+    </div>
+    <div id="bs-preview" style="margin:10px 0;font-size:11px;color:var(--tx3)"></div>
+    <button class="btn btn-p" style="margin-top:8px" onclick="doBulkSnapshot()">📸 Save Snapshot for All</button>
+    <script>
+      (function(){const prev=document.getElementById('bs-preview');const f=document.getElementById('bs-al').value;
+      const als=f==='all'?D.alignments:[D.alignments[parseInt(f)]];
+      let total=0;als.forEach(a=>{total+=a.pipes.length});
+      prev.innerHTML='Will create snapshots for <b>'+total+'</b> pipes across <b>'+als.length+'</b> alignments';
+      document.getElementById('bs-al').onchange=function(){const f2=this.value;const als2=f2==='all'?D.alignments:[D.alignments[parseInt(f2)]];let t2=0;als2.forEach(a=>{t2+=a.pipes.length});prev.innerHTML='Will create snapshots for <b>'+t2+'</b> pipes across <b>'+als2.length+'</b> alignments'}})();
+    <\/script>`)}
+
+function doBulkSnapshot(){
+  const month=document.getElementById('bs-month').value;
+  if(!month){alert('Select month');return}
+  const f=document.getElementById('bs-al').value;
+  const als=f==='all'?D.alignments:[D.alignments[parseInt(f)]];
+  let count=0;
+  als.forEach(a=>{a.pipes.forEach(p=>{
+    if(!p.monthly_snapshots)p.monthly_snapshots=[];
+    const ps=calcP(p);
+    const snapData={month,laid:ps.laid,gap:ps.gap,scope:ps.scope,pct:ps.pct,segments:JSON.parse(JSON.stringify(p.segments))};
+    const existing=p.monthly_snapshots.findIndex(s=>s.month===month);
+    if(existing>=0){p.monthly_snapshots[existing]=snapData}
+    else{p.monthly_snapshots.push(snapData);p.monthly_snapshots.sort((a,b)=>a.month.localeCompare(b.month))}
+    count++})});
+  save();closeM();toast('📸 '+count+' snapshots saved for '+month);
+  if(document.getElementById('s-monthly').classList.contains('on'))renderMT()}
+
+// === ALIGNMENT-WISE MONTHLY STRIP CHART PRINT ===
+function printAlignMonthly(){
+  const ai=parseInt(document.getElementById('mt-al').value);
+  const a=D.alignments[ai];if(!a)return;
+  
+  // Get all unique months across all pipes
+  const months=new Set();
+  a.pipes.forEach(p=>{(p.monthly_snapshots||[]).forEach(s=>months.add(s.month))});
+  const sortedMonths=[...months].sort();
+  if(!sortedMonths.length){alert('No snapshots found for '+a.name);return}
+  
+  // Find max chainage
+  let maxCh=0;
+  a.pipes.forEach(p=>{p.segments.forEach(s=>{if(sn(s.ch_end)>maxCh)maxCh=sn(s.ch_end)});if(sn(p.scope)>maxCh)maxCh=sn(p.scope)});
+  maxCh=Math.ceil(maxCh/500)*500||1000;
+  const cw=Math.max(600,maxCh*.15);
+  const st=calcA(a);
+  
+  let printHtml=`<div style="padding:10px"><h2 style="font-size:14px;margin-bottom:4px">MONTHLY PROGRESS — ${a.name}</h2>
+    <div style="font-size:10px;color:#555;margin-bottom:12px">${(a.header.project||'').trim()} | Pipes: ${a.pipes.length} | Scope: ${fmt(st.ts)}m | Laid: ${fmt(st.tl)}m (${st.pct.toFixed(1)}%)</div>`;
+  
+  // For each month + current, show all pipes
+  const allMonths=[...sortedMonths,'Current'];
+  allMonths.forEach(month=>{
+    printHtml+=`<div style="margin:10px 0 4px;padding:4px 8px;background:#f0f0f0;border-radius:4px;font-size:11px;font-weight:700">${month}</div>`;
+    printHtml+=`<div style="overflow-x:auto">`;
+    a.pipes.forEach(p=>{
+      const ps=calcP(p);
+      let segs=p.segments;
+      let pct=ps.pct;
+      if(month!=='Current'){
+        const snap=(p.monthly_snapshots||[]).find(s=>s.month===month);
+        if(!snap)return;
+        segs=snap.segments||[];
+        pct=snap.pct;
+      }
+      let row=`<div style="display:flex;align-items:center;margin-bottom:1px;min-height:18px">`;
+      row+=`<div style="width:120px;min-width:120px;font-size:8px;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.label}|${fmt(ps.scope)}m</div>`;
+      row+=`<div style="flex:1;position:relative;height:14px;min-width:${cw}px">`;
+      segs.forEach(seg=>{
+        const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));
+        const wpx=(len/maxCh)*cw;const lpx=(sn(seg.ch_start)/maxCh)*cw;
+        const isL=seg.type==='LAID';const gapR=seg.gap_reason||'No Reason Mentioned';
+        const bg=isL?'#6ee7a0':(GC[gapR]||'#ccc');
+        const tc=isL?'#065f20':'#1a1a18';const lt=Math.round(len)+'m';
+        let inner='';if(!isL&&wpx>25)inner=`<span style="color:${tc};font-size:${wpx>50?6:5}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px">${gapR} ${lt}</span>`;
+        row+=`<div style="position:absolute;left:${lpx}px;width:${Math.max(wpx,1)}px;height:100%;background:${bg};border:1px solid ${isL?'#16a34a':'rgba(0,0,0,.12)'};display:flex;align-items:center;justify-content:center;overflow:hidden">${inner}</div>`});
+      row+=`</div><div style="min-width:35px;text-align:right;font-size:9px;font-weight:700;font-family:'JetBrains Mono',monospace">${pct.toFixed(0)}%</div></div>`;
+      printHtml+=row});
+    printHtml+=`</div>`});
+  
+  printHtml+=`</div>`;
+  
+  // Open print window
+  const pw=window.open('','_blank','width=1200,height=800');
+  pw.document.write(`<!DOCTYPE html><html><head><title>Monthly Progress — ${a.name}</title>
+    <style>@page{size:A3 landscape;margin:8mm}body{font-family:'DM Sans',Arial,sans-serif;margin:0;padding:10px}@media print{body{padding:0}}</style></head><body>${printHtml}
+    <script>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  pw.document.close()}
+
+// === UPLOAD TEMPLATE DOWNLOAD ===
+function downloadTemplate(){
+  const headers=['Sr.No','Pipe Label','Start Node','End Node','Dia (mm)','Material','Total Scope (m)','Revised Scope (m)','Chainage Start','Chainage End','Length (m)','Type','Gap Reason','Site Reason','Site Incharge','Pending Since (YYYY-MM-DD)','Planned Date','Scope Change Reason'];
+  const sample=[
+    [1,'P-101','N1','N2',500,'DI K-9',2000,'',0,500,500,'LAID','','','Ravi Kumar','','',''],
+    ['','','','','','','','',500,800,300,'GAP','Hard Rock','Rocky terrain near village','Ravi Kumar','2025-01-15','2025-06-30',''],
+    ['','','','','','','','',800,1200,400,'LAID','','','Ravi Kumar','','',''],
+    ['','','','','','','','',1200,2000,800,'GAP','Village Crossing','Village area','Ravi Kumar','2025-02-01','2025-07-15',''],
+    [2,'P-102','N2','N3',500,'DI K-9',1500,1400,0,1400,1400,'LAID','','','Suresh','','','Reroute Alignment'],
+    ['','','','','','','','',1400,1500,100,'GAP','Road Related','NH crossing','Suresh','2025-03-10','2025-08-01','']
+  ];
+  
+  let csv=headers.join(',')+'\n';
+  sample.forEach(r=>{csv+=r.map(v=>`"${v}"`).join(',')+'\n'});
+  csv+='\n"--- INSTRUCTIONS ---"\n';
+  csv+='"1. Har pipe ka pehla row mein Sr.No + Pipe Label + Dia + Material + Scope fill karein"\n';
+  csv+='"2. Baaki rows mein sirf Chainage Start/End/Length/Type/Gap Reason/Site Reason/Incharge fill karein"\n';
+  csv+='"3. Type = LAID ya GAP"\n';
+  csv+='"4. Gap Reason standard categories: No Reason Mentioned, Village Crossing, Crop, Hard Rock, Road Related, etc."\n';
+  csv+='"5. Pending Since = Date jab se gap pending hai (format: YYYY-MM-DD)"\n';
+  csv+='"6. Revised Scope = agar scope change hua to naya scope. Leave blank if no change"\n';
+  csv+='"7. Scope Change Reason = Reroute Alignment / Length Reduced / Length Increased / Design Change"\n';
+  
+  const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download='Pipeline_Upload_Template.csv';a.click();URL.revokeObjectURL(u);toast('Template downloaded')}
+
+// === COST & REVENUE MODULE ===
+function getCostData(){try{return JSON.parse(localStorage.getItem('pls_cost_v1')||'{}')}catch(e){return{}}}
+function saveCostData(d){localStorage.setItem('pls_cost_v1',JSON.stringify(d));autoCloudSync()}
+
+function getCD(){
+  const d=getCostData();
+  if(!d.rates)d.rates=[];// [{dia,normalRate,hrRate,hrDepth,hrWidth}]
+  if(!d.addl)d.addl={crop:0,village:0,cd:0,shortMul:2};
+  if(!d.subCons)d.subCons=[];// [{name,contact,gst}]
+  if(!d.allocations)d.allocations={};// {alignIdx_pipeIdx: contractorIdx}
+  if(!d.revRates)d.revRates=[];// [{dia,rate}]
+  if(!d.customRevenue)d.customRevenue={};// {alignIdx_pipeIdx: amount}
+  return d}
+
+function initCosting(){
+  const cd=getCD();
+  renderRates(cd);renderAddlCosts(cd);renderSubCons(cd);
+  ['cc-al','rv-al','pnl-al','sc-al'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const hasAll=id!=='sc-al';
+    el.innerHTML=(hasAll?'<option value="all">All Alignments</option>':'')+D.alignments.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('')});
+  // Populate SC filter
+  const scrF=document.getElementById('scr-filter');
+  if(scrF)scrF.innerHTML='<option value="all">All Contractors</option>'+cd.subCons.map((c,i)=>`<option value="${c.name}">${c.name}</option>`).join('');
+  scAlCh();renderAllocations();renderCost();renderRevRates(cd);renderRev();renderPnL();renderSCReport()}
+
+// === RATE MASTER ===
+function renderRates(cd){
+  if(!cd)cd=getCD();
+  let h=`<table class="dt"><thead><tr><th>Dia (mm)</th><th>Normal Laying (₹/m)</th><th>Hard Rock (₹/m³)</th><th>HR Depth (m)</th><th>HR Width (m)</th><th>HR Cost/m (auto)</th><th></th></tr></thead><tbody>`;
+  cd.rates.forEach((r,i)=>{
+    const hrPerM=r.hrRate*(r.hrDepth||1.5)*(r.hrWidth||0.8);
+    h+=`<tr><td style="font-weight:600">${r.dia}</td><td>₹${fmt(r.normalRate)}</td><td>₹${fmt(r.hrRate)}/m³</td><td>${r.hrDepth||1.5}</td><td>${r.hrWidth||0.8}</td><td style="color:var(--ac);font-weight:600">₹${fmt(hrPerM)}/m</td><td><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delRate(${i})">🗑️</button></td></tr>`});
+  if(!cd.rates.length)h+=`<tr><td colspan="7" style="color:var(--tx3);text-align:center">No rates defined. Add rates below.</td></tr>`;
+  h+=`</tbody></table>`;
+  document.getElementById('cr-rates-tbl').innerHTML=h}
+
+function addRate(){
+  const cd=getCD();const dia=parseInt(document.getElementById('cr-new-dia').value);
+  if(!dia){alert('Dia required');return}
+  const existing=cd.rates.findIndex(r=>r.dia===dia);
+  const rate={dia,normalRate:parseFloat(document.getElementById('cr-new-normal').value)||0,hrRate:parseFloat(document.getElementById('cr-new-hr').value)||0,hrDepth:parseFloat(document.getElementById('cr-new-hrd').value)||1.5,hrWidth:parseFloat(document.getElementById('cr-new-hrw').value)||0.8};
+  if(existing>=0)cd.rates[existing]=rate;else cd.rates.push(rate);
+  cd.rates.sort((a,b)=>b.dia-a.dia);saveCostData(cd);renderRates(cd);toast('Rate saved for ø'+dia)}
+
+function delRate(i){const cd=getCD();cd.rates.splice(i,1);saveCostData(cd);renderRates(cd);toast('Deleted')}
+
+function renderAddlCosts(cd){
+  if(!cd)cd=getCD();
+  document.getElementById('cr-crop').value=cd.addl.crop||0;
+  document.getElementById('cr-village').value=cd.addl.village||0;
+  document.getElementById('cr-cd').value=cd.addl.cd||0;
+  document.getElementById('cr-shortmul').value=cd.addl.shortMul||2}
+
+function saveAddlCosts(){
+  const cd=getCD();
+  cd.addl={crop:parseFloat(document.getElementById('cr-crop').value)||0,village:parseFloat(document.getElementById('cr-village').value)||0,cd:parseFloat(document.getElementById('cr-cd').value)||0,shortMul:parseFloat(document.getElementById('cr-shortmul').value)||2};
+  saveCostData(cd);toast('Additional costs saved')}
+
+// === SUB-CONTRACTORS ===
+function renderSubCons(cd){
+  if(!cd)cd=getCD();
+  let h='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+  cd.subCons.forEach((s,i)=>{
+    h+=`<div style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--bd);border-radius:6px;font-size:11px;background:var(--sf)"><b>${s.name}</b>${s.contact?`<span style="color:var(--tx3);font-size:9px">${s.contact}</span>`:''}<button class="btn btn-sm btn-o" style="padding:2px 4px;font-size:9px" onclick="editSCon(${i})" title="Edit">✏️</button><button class="btn btn-sm btn-o" style="padding:2px 4px;font-size:9px;color:var(--rd)" onclick="delSC(${i})" title="Delete">🗑️</button></div>`});
+  if(!cd.subCons.length)h+='<span style="font-size:11px;color:var(--tx3)">No sub-contractors yet.</span>';
+  h+='</div>';
+  document.getElementById('cr-sc-list').innerHTML=h;
+  const sel=document.getElementById('sc-con');
+  if(sel)sel.innerHTML=cd.subCons.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('')}
+
+function editSCon(i){
+  const cd=getCD();const s=cd.subCons[i];
+  openM('Edit Sub-Contractor',`
+    <div class="fr"><div class="fg"><label>Name</label><input id="esc-name" value="${s.name}" style="width:200px"></div></div>
+    <div class="fr"><div class="fg"><label>Contact</label><input id="esc-contact" value="${s.contact||''}" style="width:160px"></div><div class="fg"><label>GST No.</label><input id="esc-gst" value="${s.gst||''}" style="width:160px"></div></div>
+    <button class="btn btn-p" style="margin-top:8px" onclick="doEditSCon(${i})">💾 Save</button>`)}
+
+function doEditSCon(i){
+  const cd=getCD();const oldName=cd.subCons[i].name;
+  cd.subCons[i].name=document.getElementById('esc-name').value.trim()||oldName;
+  cd.subCons[i].contact=document.getElementById('esc-contact').value.trim();
+  cd.subCons[i].gst=document.getElementById('esc-gst').value.trim();
+  saveCostData(cd);closeM();renderSubCons(cd);toast('Updated')}
+
+function addSubCon(){
+  const cd=getCD();const name=document.getElementById('sc-name').value.trim();
+  if(!name){alert('Name required');return}
+  cd.subCons.push({name,contact:document.getElementById('sc-contact').value.trim(),gst:document.getElementById('sc-gst').value.trim()});
+  saveCostData(cd);renderSubCons(cd);document.getElementById('sc-name').value='';document.getElementById('sc-contact').value='';document.getElementById('sc-gst').value='';toast('Contractor added')}
+
+function delSC(i){const cd=getCD();cd.subCons.splice(i,1);saveCostData(cd);renderSubCons(cd);toast('Removed')}
+
+function scAlCh(){const ai=parseInt(document.getElementById('sc-al').value)||0;
+  document.getElementById('sc-pl').innerHTML=D.alignments[ai]?D.alignments[ai].pipes.map((p,i)=>`<option value="${i}">${p.label} (ø${p.dia})</option>`).join(''):''}
+
+function allocateSC(){
+  const cd=getCD();const ai=document.getElementById('sc-al').value;const pi=document.getElementById('sc-pl').value;const ci=document.getElementById('sc-con').value;
+  if(ci===''||ci===undefined){alert('Select contractor');return}
+  cd.allocations[ai+'_'+pi]=parseInt(ci);saveCostData(cd);renderAllocations();toast('Allocated')}
+
+function renderAllocations(){
+  const cd=getCD();
+  // Group allocations by alignment
+  const groups={};
+  Object.entries(cd.allocations).forEach(([key,ci])=>{
+    const [ai,pi]=key.split('_').map(Number);
+    if(D.alignments[ai]&&D.alignments[ai].pipes[pi]){
+      const aName=D.alignments[ai].name;
+      if(!groups[aName])groups[aName]={ai,pipes:[]};
+      const p=D.alignments[ai].pipes[pi];const con=cd.subCons[ci];
+      groups[aName].pipes.push({label:p.label,dia:p.dia,startJn:p.start_node||'—',endJn:p.end_node||'—',con:con?con.name:'<i style="color:var(--rd)">Deleted</i>',key})}});
+  
+  let h='';let totalAlloc=0;
+  Object.entries(groups).forEach(([aName,g])=>{
+    totalAlloc+=g.pipes.length;
+    h+=`<div class="dash-group collapsed" style="margin-bottom:6px"><div class="dash-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="padding:6px 12px"><h3 style="font-size:11px">${aName} <span style="font-weight:400;color:var(--tx3)">(${g.pipes.length} pipes)</span></h3><span class="collapse-icon">▼</span></div>
+    <div class="dash-group-body" style="padding:6px 10px"><table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Start Jn</th><th>End Jn</th><th>Contractor</th><th></th></tr></thead><tbody>`;
+    g.pipes.forEach(p=>{
+      h+=`<tr><td style="font-weight:600">${p.label}</td><td>ø${p.dia}</td><td>${p.startJn}</td><td>${p.endJn}</td><td style="font-weight:600;color:var(--ac)">${p.con}</td><td><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="deallocSC('${p.key}')">🗑️</button></td></tr>`});
+    h+=`</tbody></table></div></div>`});
+  
+  if(!totalAlloc)h='<p style="font-size:11px;color:var(--tx3);text-align:center;padding:10px">No allocations. Use single allocation or bulk upload.</p>';
+  else h=`<div style="font-size:10px;color:var(--tx3);margin-bottom:6px">Total: ${totalAlloc} pipes allocated across ${Object.keys(groups).length} alignments (click to expand)</div>`+h;
+  document.getElementById('sc-alloc-tbl').innerHTML=h}
+
+function deallocSC(key){const cd=getCD();delete cd.allocations[key];saveCostData(cd);renderAllocations();toast('Removed')}
+
+// SC Template Download
+function downloadSCTemplate(){
+  let csv='P Label,Start Jn,End Jn,Contractor Name\n';
+  // Pre-fill with all P-labels
+  D.alignments.forEach(a=>{a.pipes.forEach(p=>{
+    const cd=getCD();const key=D.alignments.indexOf(a)+'_'+a.pipes.indexOf(p);
+    const con=cd.subCons[cd.allocations[key]];
+    csv+=`"${p.label}","${p.start_node||''}","${p.end_node||''}","${con?con.name:''}"\n`})});
+  const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download='SubContractor_Allocation_Template.csv';a.click();URL.revokeObjectURL(u);toast('Template downloaded')}
+
+// Bulk Upload SC
+function bulkUploadSC(){
+  const file=document.getElementById('sc-upload-file').files[0];
+  if(!file){alert('Select file');return}
+  const st=document.getElementById('sc-upload-status');
+  st.innerHTML='<span style="color:var(--ac)">⏳ Reading...</span>';
+  const reader=new FileReader();
+  reader.onload=function(e){try{
+    const wb=XLSX.read(e.target.result,{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+    
+    // Find header
+    let hI=-1;
+    for(let i=0;i<Math.min(10,rows.length);i++){
+      if(!rows[i])continue;
+      const j=rows[i].join(' ').toLowerCase();
+      if(j.includes('label')||j.includes('contractor')||j.includes('p label')){hI=i;break}}
+    if(hI<0)hI=0;
+    
+    const hdr=rows[hI];
+    const cm={};
+    const pat={label:/p.*label|pipe.*label|label/i,start_jn:/start.*jn|start.*node|from/i,end_jn:/end.*jn|end.*node|to/i,contractor:/contractor|sub.*con|agency/i};
+    hdr.forEach((h,ci)=>{if(!h)return;const hs=String(h).trim();
+      Object.entries(pat).forEach(([k,re])=>{if(re.test(hs)&&cm[k]==null)cm[k]=ci})});
+    
+    if(cm.label==null||cm.contractor==null){
+      st.innerHTML='<span style="color:var(--rd)">❌ "P Label" and "Contractor Name" columns required</span>';return}
+    
+    const cd=getCD();
+    let allocated=0,newCons=0,notFound=0;
+    const notFoundList=[];
+    
+    for(let i=hI+1;i<rows.length;i++){
+      const r=rows[i];if(!r)continue;
+      const label=String(r[cm.label]||'').trim();
+      const conName=String(r[cm.contractor]||'').trim();
+      const startJn=cm.start_jn!=null?String(r[cm.start_jn]||'').trim():'';
+      const endJn=cm.end_jn!=null?String(r[cm.end_jn]||'').trim():'';
+      
+      if(!label||!conName)continue;
+      
+      // Find or create contractor
+      let conIdx=cd.subCons.findIndex(c=>c.name.toLowerCase()===conName.toLowerCase());
+      if(conIdx<0){
+        cd.subCons.push({name:conName,contact:'',gst:''});
+        conIdx=cd.subCons.length-1;newCons++}
+      
+      // Find P-label across all alignments
+      let found=false;
+      D.alignments.forEach((a,ai)=>{
+        a.pipes.forEach((p,pi)=>{
+          if(p.label.toLowerCase()===label.toLowerCase()){
+            // Also update start/end nodes if provided
+            if(startJn&&!p.start_node)p.start_node=startJn;
+            if(endJn&&!p.end_node)p.end_node=endJn;
+            cd.allocations[ai+'_'+pi]=conIdx;
+            allocated++;found=true}})});
+      
+      if(!found){notFound++;notFoundList.push(label)}}
+    
+    saveCostData(cd);save();
+    renderSubCons(cd);renderAllocations();
+    
+    let msg=`<span style="color:var(--gnd)">✅ Done! ${allocated} pipes allocated`;
+    if(newCons>0)msg+=`, ${newCons} new contractors added`;
+    msg+=`</span>`;
+    if(notFound>0)msg+=`<br><span style="color:var(--rd)">⚠️ ${notFound} P-labels not found: ${notFoundList.slice(0,10).join(', ')}${notFoundList.length>10?'...':''}</span>`;
+    st.innerHTML=msg;
+    document.getElementById('sc-upload-file').value='';
+  }catch(err){st.innerHTML='<span style="color:var(--rd)">❌ '+err.message+'</span>'}};
+  reader.readAsArrayBuffer(file)}
+
+// === COST CALCULATION ENGINE ===
+function calcSegCost(seg,pipe,cd){
+  const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));
+  if(seg.type==='LAID'||len<=0)return{len,cost:0,type:'laid',detail:'Laid segment'};
+  
+  const diaRate=cd.rates.find(r=>r.dia===pipe.dia);
+  if(!diaRate)return{len,cost:0,type:'no-rate',detail:'No rate for ø'+pipe.dia};
+  
+  const baseRate=diaRate.normalRate;
+  const gapR=(seg.gap_reason||'').toLowerCase();
+  let cost=0,detail='',type='normal';
+  
+  // Rule 4: Hard Rock — special rate
+  if(gapR.includes('hard rock')){
+    const hrPerM=diaRate.hrRate*(diaRate.hrDepth||1.5)*(diaRate.hrWidth||0.8);
+    cost=len*hrPerM;
+    type='hardrock';detail=`Hard Rock: ${fmt(len)}m × ₹${fmt(hrPerM)}/m`}
+  // Rule 3: Crop — base + crop compensation
+  else if(gapR.includes('crop')){
+    cost=len*(baseRate+cd.addl.crop);
+    type='crop';detail=`Crop: ${fmt(len)}m × (₹${fmt(baseRate)} + ₹${fmt(cd.addl.crop)} crop)`}
+  // Rule 5: Village Crossing — base + village additional
+  else if(gapR.includes('village')){
+    cost=len*(baseRate+cd.addl.village);
+    type='village';detail=`Village: ${fmt(len)}m × (₹${fmt(baseRate)} + ₹${fmt(cd.addl.village)} village)`}
+  // Rule 6: CD Work — base + CD cost
+  else if(gapR.includes('cd work')||gapR.includes('river')||gapR.includes('nallah')){
+    cost=len*(baseRate+cd.addl.cd);
+    type='cdwork';detail=`CD Work: ${fmt(len)}m × (₹${fmt(baseRate)} + ₹${fmt(cd.addl.cd)} CD)`}
+  // Rule 2: Short gap <200m (except hard rock) — double rate
+  else if(len<200){
+    const mul=cd.addl.shortMul||2;
+    cost=len*baseRate*mul;
+    type='short';detail=`Short Gap (<200m): ${fmt(len)}m × ₹${fmt(baseRate)} × ${mul}`}
+  // Rule 1: Normal gap ≥200m
+  else{
+    cost=len*baseRate;
+    type='normal';detail=`Normal: ${fmt(len)}m × ₹${fmt(baseRate)}`}
+  
+  return{len,cost:Math.round(cost*100)/100,type,detail}}
+
+function calcPipeCost(pipe,ai,pi,cd){
+  let totalCost=0,laidLen=0,gapLen=0;const segCosts=[];
+  pipe.segments.forEach(seg=>{
+    const sc=calcSegCost(seg,pipe,cd);
+    segCosts.push({...sc,seg});totalCost+=sc.cost;
+    if(seg.type==='LAID')laidLen+=sc.len;else gapLen+=sc.len});
+  // Normal laying cost for laid segments
+  const diaRate=cd.rates.find(r=>r.dia===pipe.dia);
+  const laidCost=laidLen*(diaRate?diaRate.normalRate:0);
+  totalCost+=laidCost;
+  const contractor=cd.subCons[cd.allocations[ai+'_'+pi]];
+  return{totalCost:Math.round((totalCost)*100)/100,laidCost:Math.round(laidCost*100)/100,gapCost:Math.round((totalCost-laidCost)*100)/100,laidLen,gapLen,segCosts,contractor:contractor?contractor.name:'—'}}
+
+// === COST ANALYSIS VIEW ===
+function renderCost(){
+  const cd=getCD();const f=document.getElementById('cc-al').value;
+  const als=f==='all'?D.alignments.map((a,i)=>({a,i})):[{a:D.alignments[parseInt(f)],i:parseInt(f)}];
+  let grandTotal=0,grandLaid=0,grandGap=0;
+  
+  let h='';
+  als.forEach(({a,i:ai})=>{
+    if(!a)return;
+    let alignCost=0;
+    h+=`<div class="cd" style="margin-bottom:8px"><div class="cd-h"><h2>${a.name}</h2></div><div class="cd-b" style="overflow-x:auto">
+      <table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Contractor</th><th>Laid (m)</th><th>Laid Cost (₹)</th><th>Gap (m)</th><th>Gap Cost (₹)</th><th>Total Cost (₹)</th><th>Detail</th></tr></thead><tbody>`;
+    a.pipes.forEach((p,pi)=>{
+      const pc=calcPipeCost(p,ai,pi,cd);alignCost+=pc.totalCost;grandTotal+=pc.totalCost;grandLaid+=pc.laidCost;grandGap+=pc.gapCost;
+      const gapBreak=pc.segCosts.filter(s=>s.seg.type!=='LAID'&&s.cost>0).map(s=>`<span style="font-size:9px;color:var(--tx3)">${s.type}: ₹${fmt(s.cost)}</span>`).join(', ');
+      h+=`<tr><td style="font-weight:600">${p.label}</td><td>ø${p.dia}</td><td>${pc.contractor}</td><td>${fmt(pc.laidLen)}</td><td style="color:var(--gnd)">₹${fmt(pc.laidCost)}</td><td>${fmt(pc.gapLen)}</td><td style="color:var(--rd)">₹${fmt(pc.gapCost)}</td><td style="font-weight:700">₹${fmt(pc.totalCost)}</td><td style="font-size:9px;max-width:200px">${gapBreak||'—'}</td></tr>`});
+    h+=`<tr style="background:var(--sf2);font-weight:700"><td colspan="7" style="text-align:right">Alignment Total:</td><td>₹${fmt(alignCost)}</td><td></td></tr>`;
+    h+=`</tbody></table></div></div>`});
+  
+  document.getElementById('cc-stats').innerHTML=`<div class="st"><div class="st-l">Total Cost</div><div class="st-v r">₹${fmt(grandTotal)}</div></div><div class="st"><div class="st-l">Laying Cost</div><div class="st-v g">₹${fmt(grandLaid)}</div></div><div class="st"><div class="st-l">Gap Execution Cost</div><div class="st-v" style="color:#d97706">₹${fmt(grandGap)}</div></div>`;
+  document.getElementById('cc-area').innerHTML=h}
+
+// === REVENUE ===
+function renderRevRates(cd){
+  if(!cd)cd=getCD();
+  let h=`<table class="dt"><thead><tr><th>Dia</th><th>Revenue Rate (₹/m)</th><th></th></tr></thead><tbody>`;
+  cd.revRates.forEach((r,i)=>{h+=`<tr><td>ø${r.dia}</td><td>₹${fmt(r.rate)}</td><td><button class="btn btn-sm btn-o" style="color:var(--rd)" onclick="delRevRate(${i})">🗑️</button></td></tr>`});
+  if(!cd.revRates.length)h+=`<tr><td colspan="3" style="color:var(--tx3);text-align:center">No rates. Add below.</td></tr>`;
+  h+=`</tbody></table>`;document.getElementById('cr-rev-rates').innerHTML=h}
+
+function addRevRate(){const cd=getCD();const dia=parseInt(document.getElementById('rv-dia').value);const rate=parseFloat(document.getElementById('rv-rate').value);
+  if(!dia||!rate){alert('Dia & Rate required');return}
+  const ex=cd.revRates.findIndex(r=>r.dia===dia);if(ex>=0)cd.revRates[ex].rate=rate;else cd.revRates.push({dia,rate});
+  cd.revRates.sort((a,b)=>b.dia-a.dia);saveCostData(cd);renderRevRates(cd);toast('Revenue rate saved')}
+
+function delRevRate(i){const cd=getCD();cd.revRates.splice(i,1);saveCostData(cd);renderRevRates(cd)}
+
+function renderRev(){
+  const cd=getCD();const f=document.getElementById('rv-al').value;
+  const als=f==='all'?D.alignments.map((a,i)=>({a,i})):[{a:D.alignments[parseInt(f)],i:parseInt(f)}];
+  let grandRev=0;let h='';
+  als.forEach(({a,i:ai})=>{
+    if(!a)return;let alignRev=0;
+    h+=`<div class="cd" style="margin-bottom:8px"><div class="cd-h"><h2>${a.name}</h2></div><div class="cd-b" style="overflow-x:auto">
+      <table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Laid (m)</th><th>Rate (₹/m)</th><th>Revenue (₹)</th></tr></thead><tbody>`;
+    a.pipes.forEach(p=>{
+      const ps=calcP(p);const rr=cd.revRates.find(r=>r.dia===p.dia);const rate=rr?rr.rate:0;
+      const rev=Math.round(ps.laid*rate*100)/100;alignRev+=rev;grandRev+=rev;
+      h+=`<tr><td style="font-weight:600">${p.label}</td><td>ø${p.dia}</td><td>${fmt(ps.laid)}</td><td>₹${fmt(rate)}</td><td style="color:var(--gnd);font-weight:700">₹${fmt(rev)}</td></tr>`});
+    h+=`<tr style="background:var(--sf2);font-weight:700"><td colspan="4" style="text-align:right">Alignment Revenue:</td><td style="color:var(--gnd)">₹${fmt(alignRev)}</td></tr></tbody></table></div></div>`});
+  document.getElementById('rv-area').innerHTML=`<div class="stats"><div class="st"><div class="st-l">Total Revenue</div><div class="st-v g">₹${fmt(grandRev)}</div></div></div>`+h}
+
+// === P&L SUMMARY ===
+function renderPnL(){
+  const cd=getCD();const f=document.getElementById('pnl-al').value;
+  const als=f==='all'?D.alignments.map((a,i)=>({a,i})):[{a:D.alignments[parseInt(f)],i:parseInt(f)}];
+  let grandRev=0,grandCost=0;let h='';
+  
+  als.forEach(({a,i:ai})=>{
+    if(!a)return;let alignRev=0,alignCost=0;
+    h+=`<div class="cd" style="margin-bottom:8px"><div class="cd-h"><h2>${a.name}</h2></div><div class="cd-b" style="overflow-x:auto">
+      <table class="dt"><thead><tr><th>Pipe</th><th>Dia</th><th>Contractor</th><th>Revenue (₹)</th><th>Cost (₹)</th><th>Profit/Loss (₹)</th><th>Margin %</th></tr></thead><tbody>`;
+    a.pipes.forEach((p,pi)=>{
+      const ps=calcP(p);const rr=cd.revRates.find(r=>r.dia===p.dia);
+      const rev=Math.round(ps.laid*(rr?rr.rate:0)*100)/100;
+      const pc=calcPipeCost(p,ai,pi,cd);
+      const pnl=rev-pc.totalCost;const margin=rev>0?((pnl/rev)*100):0;
+      alignRev+=rev;alignCost+=pc.totalCost;
+      h+=`<tr><td style="font-weight:600">${p.label}</td><td>ø${p.dia}</td><td>${pc.contractor}</td><td style="color:var(--gnd)">₹${fmt(rev)}</td><td style="color:var(--rd)">₹${fmt(pc.totalCost)}</td><td style="font-weight:700;color:${pnl>=0?'var(--gnd)':'var(--rd)'}">₹${fmt(pnl)}</td><td style="font-weight:600;color:${margin>=0?'var(--gnd)':'var(--rd)'}">${margin.toFixed(1)}%</td></tr>`});
+    const alPnl=alignRev-alignCost;const alMargin=alignRev>0?((alPnl/alignRev)*100):0;
+    h+=`<tr style="background:var(--sf2);font-weight:700"><td colspan="3" style="text-align:right">Total:</td><td style="color:var(--gnd)">₹${fmt(alignRev)}</td><td style="color:var(--rd)">₹${fmt(alignCost)}</td><td style="color:${alPnl>=0?'var(--gnd)':'var(--rd)'}">₹${fmt(alPnl)}</td><td style="color:${alMargin>=0?'var(--gnd)':'var(--rd)'}">${alMargin.toFixed(1)}%</td></tr></tbody></table></div></div>`;
+    grandRev+=alignRev;grandCost+=alignCost});
+  
+  const gPnl=grandRev-grandCost;const gMargin=grandRev>0?((gPnl/grandRev)*100):0;
+  document.getElementById('pnl-stats').innerHTML=`<div class="st"><div class="st-l">Revenue</div><div class="st-v g">₹${fmt(grandRev)}</div></div><div class="st"><div class="st-l">Cost</div><div class="st-v r">₹${fmt(grandCost)}</div></div><div class="st"><div class="st-l">Profit/Loss</div><div class="st-v ${gPnl>=0?'g':'r'}">₹${fmt(gPnl)}</div></div><div class="st"><div class="st-l">Margin</div><div class="st-v ${gMargin>=0?'g':'r'}">${gMargin.toFixed(1)}%</div></div>`;
+  document.getElementById('pnl-area').innerHTML=h}
+
+// === EXPORT ===
+function exportCostCSV(){
+  const cd=getCD();
+  let csv='Alignment,Pipe,Dia,Contractor,Laid(m),Laid Cost(₹),Gap(m),Gap Cost(₹),Total Cost(₹),Revenue(₹),Profit/Loss(₹),Margin%\n';
+  D.alignments.forEach((a,ai)=>{a.pipes.forEach((p,pi)=>{
+    const ps=calcP(p);const pc=calcPipeCost(p,ai,pi,cd);
+    const rr=cd.revRates.find(r=>r.dia===p.dia);const rev=Math.round(ps.laid*(rr?rr.rate:0)*100)/100;
+    const pnl=rev-pc.totalCost;const margin=rev>0?((pnl/rev)*100):0;
+    csv+=`"${a.name}","${p.label}",${p.dia},"${pc.contractor}",${pc.laidLen.toFixed(2)},${pc.laidCost},${pc.gapLen.toFixed(2)},${pc.gapCost},${pc.totalCost},${rev},${pnl.toFixed(2)},${margin.toFixed(1)}%\n`})});
+  const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Cost_Revenue_Report.csv';a.click();URL.revokeObjectURL(u);toast('Exported')}
+
+// === SC-WISE REPORT ===
+function renderSCReport(){
+  const cd=getCD();const filterSC=document.getElementById('scr-filter').value;
+  // Build SC-wise data
+  const scData={};// {scName: {pipes:[],totalLaid,totalGap,totalScope}}
+  
+  D.alignments.forEach((a,ai)=>{a.pipes.forEach((p,pi)=>{
+    const pipeSC=getSC(ai,pi);
+    p.segments.forEach(seg=>{
+      const segSC=seg.sub_contractor||pipeSC;
+      if(segSC==='—')return;
+      if(filterSC!=='all'&&segSC!==filterSC)return;
+      
+      if(!scData[segSC])scData[segSC]={totalLaid:0,totalGap:0,pipes:{},gaps:[]};
+      const sd=scData[segSC];
+      const pKey=a.name+'|'+p.label;
+      if(!sd.pipes[pKey])sd.pipes[pKey]={al:a.name,label:p.label,dia:p.dia,material:p.material,laid:0,gap:0,scope:sn(p.scope)};
+      
+      const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));
+      if(seg.type==='LAID'){sd.totalLaid+=len;sd.pipes[pKey].laid+=len}
+      else{sd.totalGap+=len;sd.pipes[pKey].gap+=len;
+        sd.gaps.push({al:a.name,pipe:p.label,dia:p.dia,cs:seg.ch_start,ce:seg.ch_end,len,reason:seg.gap_reason||'No Reason Mentioned',site:seg.site_reason||'',inc:seg.incharge||p.incharge||'',pending:seg.pending_since||''})}
+    })})});
+  
+  let grandLaid=0,grandGap=0;
+  Object.values(scData).forEach(sd=>{grandLaid+=sd.totalLaid;grandGap+=sd.totalGap});
+  
+  document.getElementById('scr-stats').innerHTML=`<div class="st"><div class="st-l">Contractors</div><div class="st-v b">${Object.keys(scData).length}</div></div><div class="st"><div class="st-l">Total Laid</div><div class="st-v g">${fmt(grandLaid)}m</div></div><div class="st"><div class="st-l">Total Gap</div><div class="st-v r">${fmt(grandGap)}m</div></div>`;
+  
+  let h='';
+  Object.entries(scData).sort((a,b)=>(b[1].totalLaid+b[1].totalGap)-(a[1].totalLaid+a[1].totalGap)).forEach(([scName,sd])=>{
+    const pipes=Object.values(sd.pipes);
+    h+=`<div class="cd" style="margin-bottom:10px"><div class="cd-h"><h2>👷 ${scName}</h2><span style="font-size:10px;color:var(--tx3)">Laid: ${fmt(sd.totalLaid)}m | Gap: ${fmt(sd.totalGap)}m | Pipes: ${pipes.length}</span></div>
+    <div class="cd-b" style="overflow-x:auto">
+    <h4 style="font-size:11px;margin-bottom:4px">Pipe Summary</h4>
+    <table class="dt"><thead><tr><th>Alignment</th><th>Pipe</th><th>Dia</th><th>Scope (m)</th><th>Laid (m)</th><th>Gap (m)</th><th>%</th></tr></thead><tbody>`;
+    pipes.forEach(p=>{const pct=p.scope>0?((p.laid/p.scope)*100):0;
+      h+=`<tr><td>${p.al}</td><td style="font-weight:600">${p.label}</td><td>ø${p.dia}</td><td>${fmt(p.scope)}</td><td style="color:var(--gnd)">${fmt(p.laid)}</td><td style="color:var(--rd)">${fmt(p.gap)}</td><td class="${pc(pct)}" style="font-weight:700">${pct.toFixed(1)}%</td></tr>`});
+    h+=`</tbody></table>`;
+    
+    // Gap details for this SC
+    if(sd.gaps.length>0){
+      h+=`<h4 style="font-size:11px;margin:10px 0 4px">Gap Details (${sd.gaps.length})</h4>
+      <table class="dt"><thead><tr><th>Alignment</th><th>Pipe</th><th>Dia</th><th>Ch Start</th><th>Ch End</th><th>Length</th><th>Gap Reason</th><th>Site</th><th>Incharge</th><th>Pending</th></tr></thead><tbody>`;
+      sd.gaps.forEach(g=>{
+        h+=`<tr><td>${g.al}</td><td style="font-weight:600">${g.pipe}</td><td>ø${g.dia}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.cs)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.ce)}</td><td style="font-family:'JetBrains Mono',monospace">${fmt(g.len)}m</td><td><span style="display:inline-block;width:8px;height:8px;background:${GC[g.reason]||'#ccc'};border-radius:2px;margin-right:3px;vertical-align:middle"></span>${g.reason}</td><td style="color:var(--tx3);font-style:italic;max-width:120px;overflow:hidden;text-overflow:ellipsis">${g.site}</td><td>${g.inc}</td><td>${g.pending?`<span style="color:#c2410c;font-size:10px">${fmtD(g.pending)}</span>`:'—'}</td></tr>`});
+      h+=`</tbody></table>`}
+    h+=`</div></div>`});
+  
+  if(!Object.keys(scData).length)h='<p style="color:var(--tx3);font-size:12px;text-align:center;padding:20px">No contractor data. Allocate contractors first.</p>';
+  document.getElementById('scr-area').innerHTML=h}
+
+function exportSCReport(){
+  const cd=getCD();
+  let csv='Sub-Contractor,Alignment,Pipe,Dia,Material,Scope(m),Laid(m),Gap(m),%,Gap Ch Start,Gap Ch End,Gap Length,Gap Reason,Site Detail,Incharge,Pending Since\n';
+  D.alignments.forEach((a,ai)=>{a.pipes.forEach((p,pi)=>{
+    const pipeSC=getSC(ai,pi);const ps=calcP(p);
+    // Pipe summary row
+    csv+=`"${pipeSC}","${a.name}","${p.label}",${p.dia},"${p.material}",${ps.scope},${ps.laid.toFixed(2)},${ps.gap.toFixed(2)},${ps.pct.toFixed(1)}%,,,,,,\n`;
+    // Gap detail rows
+    p.segments.forEach(seg=>{if(seg.type!=='LAID'){
+      const len=sn(seg.length)||(sn(seg.ch_end)-sn(seg.ch_start));const segSC=seg.sub_contractor||pipeSC;
+      csv+=`"${segSC}","${a.name}","${p.label}",${p.dia},,,,,,${seg.ch_start},${seg.ch_end},${len.toFixed(2)},"${seg.gap_reason||''}","${(seg.site_reason||'').replace(/"/g,'""')}","${seg.incharge||''}","${seg.pending_since||''}"\n`}})})});
+  const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='SC_Wise_Report.csv';a.click();URL.revokeObjectURL(u);toast('SC Report exported')}
+
+function printCost(){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('print-t'));document.getElementById('s-costing').classList.add('print-t');window.print()}
+
+// PRINT
+function printSC(){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('print-t'));document.getElementById('s-stripchart').classList.add('print-t');document.querySelectorAll('.strip-total-gap').forEach(el=>el.style.display='block');setTimeout(()=>{window.print();setTimeout(()=>{document.querySelectorAll('.strip-total-gap').forEach(el=>el.style.display='none')},500)},200)}
+function printGR(){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('print-t'));document.getElementById('s-gapreport').classList.add('print-t');window.print()}
+
+// INIT
+function refreshAll(){popSCS();popGRS();renderDash();gsGetUrl();
+  // Auto-create Apr-26 snapshot for all pipes that don't have one yet
+  const APR='2026-04';let created=0;
+  D.alignments.forEach(a=>{a.pipes.forEach(p=>{
+    if(!p.monthly_snapshots)p.monthly_snapshots=[];
+    if(!p.monthly_snapshots.find(s=>s.month===APR)){
+      const ps=calcP(p);
+      p.monthly_snapshots.push({month:APR,laid:ps.laid,gap:ps.gap,scope:ps.scope,pct:ps.pct,segments:JSON.parse(JSON.stringify(p.segments))});
+      p.monthly_snapshots.sort((a,b)=>a.month.localeCompare(b.month));
+      created++}})});
+  if(created>0){save();console.log('Auto-created Apr-26 snapshots for '+created+' pipes')}}
+load();refreshAll();
+// Auto-pull from cloud on startup if URL is configured
+// This ensures data is available on any PC/browser
+setTimeout(()=>{
+  const u=gsGetUrl();
+  if(u){
+    const hasLocalData=localStorage.getItem('pls_v8');
+    if(!hasLocalData||D.alignments.length<=3){
+      // No local data or only default data — pull from cloud
+      console.log('☁️ No local data, auto-pulling from cloud...');
+      cloudPull(true); // silent pull
+    } else {
+      // Has local data — just ping to verify connection
+      fetch(u+'?action=ping',{redirect:'follow'}).then(r=>r.json()).then(d=>{
+        const dot=document.getElementById('sync-dot');
+        if(d.status==='ok'&&dot)dot.style.background='#22c55e';
+      }).catch(()=>{});
+    }
+  }
+},500);
+
+</script>
+</body>
+</html>
